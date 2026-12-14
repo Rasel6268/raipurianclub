@@ -22,6 +22,7 @@ import DreamerCard from "./Members/DreamerCard";
 import PatronSpotlightCard from "./Members/PatronSpotlightCard";
 import DonorMemberCard from "./Members/DonorMemberCard";
 import HeroProp from "./HeroProp";
+import ScrollSlideIn from "@/components/ScrollSlideIn";
 
 const MemberDirectory = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -1812,7 +1813,7 @@ const MemberDirectory = () => {
   if (!mounted) return null;
 
   return (
-    <section className="relative min-h-screen bg-slate-50/60 dark:bg-slate-950 pb-20">
+    <section className="relative min-h-screen bg-slate-50/60 dark:bg-slate-950 pb-20 overflow-x-hidden">
       <div className="relative z-10">
         {/* Hero Section - Full Width */}
         <HeroProp
@@ -1918,12 +1919,13 @@ const MemberDirectory = () => {
                   {filteredDreamerMembers.map((member) => {
                     const expandKey = `dreamer-${member.id}`;
                     return (
-                      <DreamerCard
-                        key={expandKey}
-                        member={member}
-                        expanded={expandedMember === expandKey}
-                        onToggle={() => toggleMemberExpand(expandKey)}
-                      />
+                      <ScrollSlideIn key={expandKey} direction="left" distance={64}>
+                        <DreamerCard
+                          member={member}
+                          expanded={expandedMember === expandKey}
+                          onToggle={() => toggleMemberExpand(expandKey)}
+                        />
+                      </ScrollSlideIn>
                     );
                   })}
                 </div>
@@ -1951,12 +1953,17 @@ const MemberDirectory = () => {
                       {filteredPatronMembers.map((member) => {
                         const expandKey = `patron-${member.id}`;
                         return (
-                          <PatronSpotlightCard
+                          <ScrollSlideIn
                             key={expandKey}
-                            member={member}
-                            expanded={expandedMember === expandKey}
-                            onToggle={() => toggleMemberExpand(expandKey)}
-                          />
+                            direction="right"
+                            distance={64}
+                          >
+                            <PatronSpotlightCard
+                              member={member}
+                              expanded={expandedMember === expandKey}
+                              onToggle={() => toggleMemberExpand(expandKey)}
+                            />
+                          </ScrollSlideIn>
                         );
                       })}
                     </div>
@@ -1989,20 +1996,26 @@ const MemberDirectory = () => {
                         filteredDonorMembers.length <= 2 ? "max-w-4xl" : "max-w-5xl"
                       }`}
                     >
-                      {filteredDonorMembers.map((member) => {
+                      {filteredDonorMembers.map((member, idx) => {
                         const expandKey = `donor-${member.id}`;
                         const cardWidthClass =
                           filteredDonorMembers.length <= 2
                             ? "w-full sm:w-[calc(50%-0.75rem)] max-w-[340px]"
                             : "w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-[330px]";
                         return (
-                          <div key={expandKey} className={cardWidthClass}>
+                          <ScrollSlideIn
+                            key={expandKey}
+                            direction={idx % 2 === 0 ? "left" : "right"}
+                            distance={56}
+                            delay={idx * 0.1}
+                            className={cardWidthClass}
+                          >
                             <DonorMemberCard
                               member={member}
                               expanded={expandedMember === expandKey}
                               onToggle={() => toggleMemberExpand(expandKey)}
                             />
-                          </div>
+                          </ScrollSlideIn>
                         );
                       })}
                     </div>

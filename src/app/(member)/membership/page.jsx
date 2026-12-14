@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
+import ScrollSlideIn from "@/components/ScrollSlideIn";
 
 const APPLICATION_TIERS = [
   {
@@ -562,8 +563,8 @@ export default function MembershipPlansPage() {
       </section>
 
       {/* Membership Tiers Section */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
-        <div className="mb-10">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18 overflow-x-hidden">
+        <ScrollSlideIn direction="left" distance={48} className="mb-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
             Application Tiers
           </p>
@@ -573,18 +574,26 @@ export default function MembershipPlansPage() {
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
             Every tier includes member directory verification, clubhouse fellowship, and event invitations. Compare governance rights, discounts, and eligibility below.
           </p>
-        </div>
+        </ScrollSlideIn>
 
         {/* 6 Application Tiers -> Exact 2x3 Symmetrical Grid (Zero Orphan Slot) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibleApplicationTiers.map((tier) => (
-            <TierCard key={tier.id} tier={tier} />
+          {visibleApplicationTiers.map((tier, idx) => (
+            <ScrollSlideIn
+              key={tier.id}
+              direction={idx % 2 === 0 ? "left" : "right"}
+              distance={48}
+              delay={(idx % 3) * 0.08}
+              className="h-full"
+            >
+              <TierCard tier={tier} />
+            </ScrollSlideIn>
           ))}
         </div>
 
         {/* Honorary Member — Dedicated Full-Width Appointment Spotlight (Eliminates Row 3 Orphan) */}
         {showHonorary && (
-          <div className="mt-10">
+          <ScrollSlideIn direction="left" distance={64} className="mt-10">
             <article
               data-tier-card
               className="rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-6 sm:p-8"
@@ -680,41 +689,47 @@ export default function MembershipPlansPage() {
                 </div>
               </div>
             </article>
-          </div>
+          </ScrollSlideIn>
         )}
       </section>
 
-      {/* Editorial FAQ Section (Two-Column Sticky Layout) */}
-      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 py-16 sm:py-20">
+      {/* Editorial FAQ Section (Two-Column Sticky Layout — overflow-x-clip preserves lg:sticky) */}
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 py-16 sm:py-20 overflow-x-clip">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Sticky Left Heading */}
             <div className="lg:col-span-4 lg:sticky lg:top-24">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
-                Membership FAQ
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-[-0.02em]">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-                Answers on eligibility, upgrades, payment channels, guest allowances, and governance rights.
-              </p>
-              <div className="mt-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-                  Need direct guidance from the Membership Secretary?
+              <ScrollSlideIn direction="left" distance={56}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
+                  Membership FAQ
                 </p>
-                <Link
-                  href="/#contact-office"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
-                >
-                  <span>Contact Membership Office</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-[-0.02em]">
+                  Frequently Asked Questions
+                </h2>
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                  Answers on eligibility, upgrades, payment channels, guest allowances, and governance rights.
+                </p>
+                <div className="mt-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                    Need direct guidance from the Membership Secretary?
+                  </p>
+                  <Link
+                    href="/#contact-office"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                  >
+                    <span>Contact Membership Office</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </ScrollSlideIn>
             </div>
 
             {/* Right Clean Hairline Accordion */}
-            <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-200/80 dark:divide-slate-800">
+            <ScrollSlideIn
+              direction="right"
+              delay={0.1}
+              className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-200/80 dark:divide-slate-800"
+            >
               {FAQ_DATA.map((faq) => {
                 const isOpen = Boolean(openFaqs[faq.id]);
                 return (
@@ -745,17 +760,17 @@ export default function MembershipPlansPage() {
                   </div>
                 );
               })}
-            </div>
+            </ScrollSlideIn>
           </div>
         </div>
       </section>
 
       {/* Architectural Closing CTA Band */}
-      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950">
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 overflow-x-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
           <div className="rounded-2xl bg-[#0B1412] dark:bg-slate-900 border border-slate-800 px-6 py-10 sm:px-12 sm:py-11">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="max-w-2xl">
+              <ScrollSlideIn direction="left" distance={56} className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-3">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Begin Your Application
@@ -766,9 +781,14 @@ export default function MembershipPlansPage() {
                 <p className="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
                   Complete your online membership application in minutes or review our institutional terms and governance bylaws before applying.
                 </p>
-              </div>
+              </ScrollSlideIn>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <ScrollSlideIn
+                direction="right"
+                distance={56}
+                delay={0.1}
+                className="flex flex-wrap items-center gap-3 shrink-0"
+              >
                 <Link
                   href="/register"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
@@ -782,7 +802,7 @@ export default function MembershipPlansPage() {
                 >
                   Read Club Policy
                 </Link>
-              </div>
+              </ScrollSlideIn>
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import SafeImage, { isUnavailableImageUrl } from '@/components/SafeImage';
+import ScrollSlideIn from '@/components/ScrollSlideIn';
 import {
   MapPin,
   Calendar,
@@ -740,8 +741,8 @@ export default function RaipurTravelPage() {
       </section>
 
       {/* Regional Character / Why Raipur */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="max-w-2xl mb-10">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 overflow-x-hidden">
+        <ScrollSlideIn direction="left" distance={48} className="max-w-2xl mb-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
             Regional Character
           </p>
@@ -751,14 +752,17 @@ export default function RaipurTravelPage() {
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
             Shaped by the Meghna delta, historic architecture, and close-knit rural enterprise, Raipur offers a quiet depth rarely found near major cities.
           </p>
-        </div>
+        </ScrollSlideIn>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {HIGHLIGHTS.map((item) => {
+          {HIGHLIGHTS.map((item, idx) => {
             const IconComponent = item.icon;
             return (
-              <div
+              <ScrollSlideIn
                 key={item.title}
+                direction={idx % 2 === 0 ? 'left' : 'right'}
+                distance={48}
+                delay={(idx % 3) * 0.08}
                 className="p-6 rounded-xl bg-slate-50/70 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800"
               >
                 <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mb-4">
@@ -770,7 +774,7 @@ export default function RaipurTravelPage() {
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {item.description}
                 </p>
-              </div>
+              </ScrollSlideIn>
             );
           })}
         </div>
@@ -833,7 +837,7 @@ export default function RaipurTravelPage() {
             <section
               key={destination.id}
               data-destination-card
-              className={`border-t border-slate-200/80 dark:border-slate-800/80 ${
+              className={`border-t border-slate-200/80 dark:border-slate-800/80 overflow-x-hidden ${
                 isEven
                   ? 'bg-white dark:bg-slate-950'
                   : 'bg-slate-50/70 dark:bg-slate-900/40'
@@ -842,7 +846,9 @@ export default function RaipurTravelPage() {
               <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
                   {/* Media Column */}
-                  <div
+                  <ScrollSlideIn
+                    direction={isEven ? 'left' : 'right'}
+                    delay={isEven ? 0 : 0.1}
                     className={`lg:col-span-6 ${
                       isEven ? 'lg:order-1' : 'lg:order-2'
                     }`}
@@ -852,10 +858,12 @@ export default function RaipurTravelPage() {
                       index={idx}
                       onOpenLightbox={openLightbox}
                     />
-                  </div>
+                  </ScrollSlideIn>
 
                   {/* Content Column */}
-                  <div
+                  <ScrollSlideIn
+                    direction={isEven ? 'right' : 'left'}
+                    delay={isEven ? 0.1 : 0}
                     className={`lg:col-span-6 space-y-5 ${
                       isEven ? 'lg:order-2' : 'lg:order-1'
                     }`}
@@ -950,7 +958,7 @@ export default function RaipurTravelPage() {
                         </button>
                       )}
                     </div>
-                  </div>
+                  </ScrollSlideIn>
                 </div>
               </div>
             </section>
@@ -959,25 +967,32 @@ export default function RaipurTravelPage() {
       </div>
 
       {/* Architectural Travel Notes Band */}
-      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950">
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 overflow-x-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="rounded-2xl bg-[#0B1412] dark:bg-slate-900 border border-slate-800 px-6 py-10 sm:px-12 sm:py-12">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/10">
-              <div className="max-w-xl">
+              <ScrollSlideIn direction="left" distance={56} className="max-w-xl">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-2">
                   Planning Your Visit
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em]">
                   Practical Travel Notes for Raipur
                 </h2>
-              </div>
-              <Link
-                href="/members"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors shrink-0 self-start lg:self-auto"
+              </ScrollSlideIn>
+              <ScrollSlideIn
+                direction="right"
+                distance={56}
+                delay={0.1}
+                className="shrink-0 self-start lg:self-auto"
               >
-                Meet the Raipurian Community
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+                <Link
+                  href="/members"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
+                >
+                  Meet the Raipurian Community
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </ScrollSlideIn>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">

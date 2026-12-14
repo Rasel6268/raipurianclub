@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import api from "@/config/api";
 import SafeImage from "@/components/SafeImage";
+import ScrollSlideIn from "@/components/ScrollSlideIn";
 
 const FALLBACK_IMAGES = {
   music:
@@ -139,11 +140,11 @@ const UpcomingEvents = () => {
   const currentEvent = regularEvents[activeIndex] || regularEvents[0];
 
   return (
-    <section className="bg-white dark:bg-slate-950 py-16 sm:py-20">
+    <section className="bg-white dark:bg-slate-950 py-16 sm:py-20 overflow-x-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
+          <ScrollSlideIn direction="left" distance={48}>
             <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
               Community Calendar
             </p>
@@ -153,14 +154,21 @@ const UpcomingEvents = () => {
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-xl">
               Seasonal gatherings, leadership forums, and cultural evenings hosted for Raipurian Club members.
             </p>
-          </div>
-          <Link
-            href="/events"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors shrink-0"
+          </ScrollSlideIn>
+          <ScrollSlideIn
+            direction="right"
+            distance={48}
+            delay={0.08}
+            className="shrink-0"
           >
-            <span>View Full Calendar</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+            <Link
+              href="/events"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors"
+            >
+              <span>View Full Calendar</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </ScrollSlideIn>
         </div>
 
         {/* Loading State */}
@@ -214,7 +222,10 @@ const UpcomingEvents = () => {
         {!loading && featuredEvent && (
           <div className="mb-10">
             <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <ScrollSlideIn
+                direction="left"
+                className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-slate-100 dark:bg-slate-800 overflow-hidden"
+              >
                 <SafeImage
                   src={featuredEvent.image}
                   alt={featuredEvent.title}
@@ -226,9 +237,13 @@ const UpcomingEvents = () => {
                 <span className="absolute top-4 left-4 px-2.5 py-1 rounded-md bg-slate-950/80 text-white text-[11px] font-medium uppercase tracking-wide">
                   Featured · {featuredEvent.category}
                 </span>
-              </div>
+              </ScrollSlideIn>
 
-              <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+              <ScrollSlideIn
+                direction="right"
+                delay={0.1}
+                className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between"
+              >
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400 mb-2">
                     {featuredEvent.date}
@@ -273,7 +288,7 @@ const UpcomingEvents = () => {
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
-              </div>
+              </ScrollSlideIn>
             </article>
           </div>
         )}
@@ -312,7 +327,10 @@ const UpcomingEvents = () => {
 
             {regularEvents.length === 1 ? (
               <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <div className="lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[240px] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <ScrollSlideIn
+                  direction="left"
+                  className="lg:col-span-5 relative aspect-[16/10] lg:aspect-auto lg:min-h-[240px] bg-slate-100 dark:bg-slate-800 overflow-hidden"
+                >
                   <SafeImage
                     src={currentEvent.image}
                     alt={currentEvent.title}
@@ -324,8 +342,12 @@ const UpcomingEvents = () => {
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/75 text-white text-[11px] font-medium">
                     {currentEvent.category}
                   </span>
-                </div>
-                <div className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between">
+                </ScrollSlideIn>
+                <ScrollSlideIn
+                  direction="right"
+                  delay={0.1}
+                  className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between"
+                >
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400 mb-1.5">
                       {currentEvent.date}
@@ -358,12 +380,15 @@ const UpcomingEvents = () => {
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
-                </div>
+                </ScrollSlideIn>
               </article>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Active Preview Card */}
-                <div className="lg:col-span-6 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <ScrollSlideIn
+                  direction="left"
+                  className="lg:col-span-6 rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+                >
                   <div className="relative aspect-[16/9] bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     <SafeImage
                       src={currentEvent.image}
@@ -407,10 +432,14 @@ const UpcomingEvents = () => {
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
-                </div>
+                </ScrollSlideIn>
 
                 {/* Event Selector List */}
-                <div className="lg:col-span-6 space-y-2.5">
+                <ScrollSlideIn
+                  direction="right"
+                  delay={0.1}
+                  className="lg:col-span-6 space-y-2.5"
+                >
                   {regularEvents.map((event, idx) => {
                     const isSelected = activeIndex === idx;
                     return (
@@ -456,7 +485,7 @@ const UpcomingEvents = () => {
                       </button>
                     );
                   })}
-                </div>
+                </ScrollSlideIn>
               </div>
             )}
           </div>

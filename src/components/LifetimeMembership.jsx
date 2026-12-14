@@ -16,6 +16,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+import ScrollSlideIn from "@/components/ScrollSlideIn";
 
 const MEMBERSHIP_CATEGORIES = [
   {
@@ -321,12 +322,12 @@ const MembershipCompare = () => {
   return (
     <section
       id="membership-compare"
-      className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 py-16 sm:py-20 scroll-mt-20"
+      className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 py-16 sm:py-20 scroll-mt-20 overflow-x-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Section Header + Mode Switch */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <div className="max-w-2xl">
+          <ScrollSlideIn direction="left" distance={48} className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
               Membership Structure
             </p>
@@ -336,40 +337,47 @@ const MembershipCompare = () => {
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
               Review eligibility criteria, fee schedules, and governance rights across all seven official tiers.
             </p>
-          </div>
+          </ScrollSlideIn>
 
-          <div
-            role="tablist"
-            aria-label="Membership view mode"
-            className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 self-start md:self-auto shrink-0"
+          <ScrollSlideIn
+            direction="right"
+            distance={48}
+            delay={0.08}
+            className="self-start md:self-auto shrink-0"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === "cards"}
-              onClick={() => setViewMode("cards")}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                viewMode === "cards"
-                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
+            <div
+              role="tablist"
+              aria-label="Membership view mode"
+              className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800"
             >
-              Plan Card View
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === "table"}
-              onClick={() => setViewMode("table")}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                viewMode === "table"
-                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
-            >
-              Full Comparison Matrix
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "cards"}
+                onClick={() => setViewMode("cards")}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  viewMode === "cards"
+                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Plan Card View
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "table"}
+                onClick={() => setViewMode("table")}
+                className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  viewMode === "table"
+                    ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                Full Comparison Matrix
+              </button>
+            </div>
+          </ScrollSlideIn>
         </div>
 
         {/* Unified Tier Selector Strip (shown in Card View) */}
@@ -450,7 +458,10 @@ const MembershipCompare = () => {
         {viewMode === "cards" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Selected Tier Details */}
-            <div className="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800">
+            <ScrollSlideIn
+              direction="left"
+              className="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800"
+            >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800">
                 <div className="flex items-start gap-3.5">
                   <div className="w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
@@ -513,10 +524,14 @@ const MembershipCompare = () => {
                   </div>
                 ))}
               </dl>
-            </div>
+            </ScrollSlideIn>
 
             {/* Right Architectural Sidebar */}
-            <div className="lg:col-span-4 space-y-5">
+            <ScrollSlideIn
+              direction="right"
+              delay={0.1}
+              className="lg:col-span-4 space-y-5"
+            >
               <div className="rounded-2xl bg-[#0B1412] dark:bg-slate-900 border border-slate-800 p-6 sm:p-7 text-white">
                 <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-300 mb-3">
                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -569,7 +584,7 @@ const MembershipCompare = () => {
                   </Link>
                 </div>
               </div>
-            </div>
+            </ScrollSlideIn>
           </div>
         ) : (
           /* FULL COMPARISON MATRIX VIEW */

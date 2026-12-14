@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import SafeImage from '@/components/SafeImage';
+import ScrollSlideIn from '@/components/ScrollSlideIn';
 import {
   Droplets,
   Home,
@@ -793,11 +794,11 @@ export default function AmenitiesPage() {
       {/* 01 — Housing Showcase */}
       <section
         id="housing-section"
-        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40"
+        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 overflow-x-hidden"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <ScrollSlideIn direction="left" className="lg:col-span-5 space-y-5">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2 tabular-nums">
                   01 · Living
@@ -829,9 +830,13 @@ export default function AmenitiesPage() {
                   View Gallery ({housing.gallery.length})
                 </button>
               </div>
-            </div>
+            </ScrollSlideIn>
 
-            <div className="lg:col-span-7 grid grid-cols-2 gap-3">
+            <ScrollSlideIn
+              direction="right"
+              delay={0.1}
+              className="lg:col-span-7 grid grid-cols-2 gap-3"
+            >
               {housing.gallery.map((item, idx) => (
                 <GalleryThumb
                   key={item.src}
@@ -840,7 +845,7 @@ export default function AmenitiesPage() {
                   className="aspect-[4/3]"
                 />
               ))}
-            </div>
+            </ScrollSlideIn>
           </div>
         </div>
       </section>
@@ -848,11 +853,14 @@ export default function AmenitiesPage() {
       {/* 02 — Swimming Pool Showcase */}
       <section
         id="pool-section"
-        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950"
+        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 overflow-x-hidden"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-7 order-2 lg:order-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <ScrollSlideIn
+              direction="left"
+              className="lg:col-span-7 order-2 lg:order-1 grid grid-cols-1 sm:grid-cols-2 gap-3"
+            >
               {pool.gallery.map((item, idx) => (
                 <GalleryThumb
                   key={item.src}
@@ -861,9 +869,13 @@ export default function AmenitiesPage() {
                   className={idx === 0 ? 'sm:col-span-2 aspect-[16/9]' : 'sm:col-span-2 aspect-[21/9]'}
                 />
               ))}
-            </div>
+            </ScrollSlideIn>
 
-            <div className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <ScrollSlideIn
+              direction="right"
+              delay={0.1}
+              className="lg:col-span-5 order-1 lg:order-2 space-y-5"
+            >
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2 tabular-nums">
                   02 · Aquatics
@@ -888,7 +900,7 @@ export default function AmenitiesPage() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </ScrollSlideIn>
           </div>
         </div>
       </section>
@@ -896,11 +908,11 @@ export default function AmenitiesPage() {
       {/* 03 — Fitness Center Showcase */}
       <section
         id="fitness-section"
-        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40"
+        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 overflow-x-hidden"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <ScrollSlideIn direction="left" className="lg:col-span-5 space-y-5">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2 tabular-nums">
                   03 · Health & Wellness
@@ -925,10 +937,14 @@ export default function AmenitiesPage() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </ScrollSlideIn>
 
             {/* Balanced 3-photo layout: 1 wide hero + 2 equal thumbnails below (zero orphan void) */}
-            <div className="lg:col-span-7 grid grid-cols-2 gap-3">
+            <ScrollSlideIn
+              direction="right"
+              delay={0.1}
+              className="lg:col-span-7 grid grid-cols-2 gap-3"
+            >
               {fitness.gallery.map((item, idx) => (
                 <GalleryThumb
                   key={item.src}
@@ -937,7 +953,7 @@ export default function AmenitiesPage() {
                   className={idx === 0 ? 'col-span-2 aspect-[16/9]' : 'aspect-[16/10]'}
                 />
               ))}
-            </div>
+            </ScrollSlideIn>
           </div>
         </div>
       </section>
@@ -945,12 +961,15 @@ export default function AmenitiesPage() {
       {/* 04 — Club Cafe Showcase */}
       <section
         id="cafe-section"
-        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950"
+        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 overflow-x-hidden"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Compact balanced 2x2 grid */}
-            <div className="lg:col-span-7 order-2 lg:order-1 grid grid-cols-2 gap-3">
+            <ScrollSlideIn
+              direction="left"
+              className="lg:col-span-7 order-2 lg:order-1 grid grid-cols-2 gap-3"
+            >
               {cafe.gallery.map((item, idx) => (
                 <GalleryThumb
                   key={item.src}
@@ -959,9 +978,13 @@ export default function AmenitiesPage() {
                   className="aspect-[4/3]"
                 />
               ))}
-            </div>
+            </ScrollSlideIn>
 
-            <div className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+            <ScrollSlideIn
+              direction="right"
+              delay={0.1}
+              className="lg:col-span-5 order-1 lg:order-2 space-y-5"
+            >
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2 tabular-nums">
                   04 · Dining & Social
@@ -993,7 +1016,7 @@ export default function AmenitiesPage() {
                   Photo Gallery
                 </button>
               </div>
-            </div>
+            </ScrollSlideIn>
           </div>
         </div>
       </section>
@@ -1001,11 +1024,11 @@ export default function AmenitiesPage() {
       {/* 05 — Family Park & Playground Compact Feature Strip */}
       <section
         id="playground-section"
-        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40"
+        className="scroll-mt-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 overflow-x-hidden"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-5 space-y-5">
+            <ScrollSlideIn direction="left" className="lg:col-span-5 space-y-5">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2 tabular-nums">
                   05 · Family & Grounds
@@ -1037,25 +1060,25 @@ export default function AmenitiesPage() {
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </ScrollSlideIn>
 
-            <div className="lg:col-span-7">
+            <ScrollSlideIn direction="right" delay={0.1} className="lg:col-span-7">
               <GalleryThumb
                 item={playground.gallery[0]}
                 onClick={() => openGallery(playground.gallery, 0, playground.title)}
                 className="w-full aspect-[16/10]"
               />
-            </div>
+            </ScrollSlideIn>
           </div>
         </div>
       </section>
 
       {/* Architectural CTA Band */}
-      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950">
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950 overflow-x-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="rounded-2xl bg-[#0B1412] dark:bg-slate-900 border border-slate-800 px-6 py-10 sm:px-12 sm:py-12">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="max-w-2xl">
+              <ScrollSlideIn direction="left" distance={56} className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-3">
                   <Building2 className="w-3.5 h-3.5" />
                   Private Tour & Membership
@@ -1066,9 +1089,14 @@ export default function AmenitiesPage() {
                 <p className="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">
                   Arrange a private walk-through of our residential suites, athletic spaces, and dining lounge, or review membership tiers tailored for Raipurians.
                 </p>
-              </div>
+              </ScrollSlideIn>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <ScrollSlideIn
+                direction="right"
+                distance={56}
+                delay={0.1}
+                className="flex flex-wrap items-center gap-3 shrink-0"
+              >
                 <Link
                   href="/interest"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
@@ -1082,7 +1110,7 @@ export default function AmenitiesPage() {
                 >
                   Membership Plans
                 </Link>
-              </div>
+              </ScrollSlideIn>
             </div>
           </div>
         </div>
