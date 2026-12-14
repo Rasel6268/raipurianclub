@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import { Sun, Moon, Monitor, Check } from "lucide-react";
 
-export default function ThemeToggle({ className = "", compact = false, showLabel = false }) {
+export default function ThemeToggle({ className = "", compact = false, showLabel = false, variant = "default" }) {
   const { theme, resolvedTheme, setTheme, mounted } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -21,7 +21,13 @@ export default function ThemeToggle({ className = "", compact = false, showLabel
 
   if (!mounted) {
     return (
-      <div className={`w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse ${className}`} />
+      <div
+        className={`w-9 h-9 rounded-full shrink-0 animate-pulse ${
+          variant === "overlay"
+            ? "bg-white/20 border border-white/25"
+            : "bg-slate-200/80 dark:bg-slate-800/80"
+        } ${className}`}
+      />
     );
   }
 
@@ -41,13 +47,18 @@ export default function ThemeToggle({ className = "", compact = false, showLabel
     return <Sun className="w-4 h-4 text-amber-500" />;
   };
 
+  const buttonStyles =
+    variant === "overlay"
+      ? "bg-white/15 hover:bg-white/25 text-white border border-white/25"
+      : "bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70";
+
   return (
-    <div ref={dropdownRef} className={`relative inline-block text-left ${className}`}>
+    <div ref={dropdownRef} className={`relative inline-block text-left shrink-0 ${className}`}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Toggle theme mode"
-        className="flex items-center gap-2 p-2 rounded-full bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700/60 backdrop-blur-md transition-all shadow-xs cursor-pointer focus:outline-hidden"
+        className={`flex items-center justify-center gap-2 min-w-[36px] min-h-[36px] p-2 rounded-full backdrop-blur-md transition-all shadow-xs cursor-pointer focus:outline-hidden whitespace-nowrap ${buttonStyles}`}
       >
         {currentIcon()}
         {showLabel && (

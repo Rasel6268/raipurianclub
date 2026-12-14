@@ -1,8 +1,10 @@
 // app/projects/page.jsx
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
+  ChevronLeft,
+  ChevronRight,
   Waves,
   Heart,
   GraduationCap,
@@ -40,7 +42,7 @@ const PROJECT_CATEGORIES = {
     subTitle: "নদীভাঙন প্রতিরোধ ও পুনর্বাসন",
     icon: Waves,
     color: "from-blue-500 to-cyan-500",
-    bgColor: "bg-blue-50",
+    bgColor: "bg-blue-50 dark:bg-slate-900/70",
     gradient: "from-blue-600 to-cyan-600",
     description: "Protecting communities from Meghna river erosion and rehabilitating displaced families",
     problems: [
@@ -106,7 +108,7 @@ const PROJECT_CATEGORIES = {
     subTitle: "বন্যা ও জলাবদ্ধতা ব্যবস্থাপনা",
     icon: Droplets,
     color: "from-teal-500 to-emerald-500",
-    bgColor: "bg-teal-50",
+    bgColor: "bg-teal-50 dark:bg-slate-900/70",
     gradient: "from-teal-600 to-emerald-600",
     description: "Combating annual flooding and waterlogging through infrastructure and preparedness",
     problems: [
@@ -172,7 +174,7 @@ const PROJECT_CATEGORIES = {
     subTitle: "দারিদ্র্য বিমোচন ও জীবিকা উন্নয়ন",
     icon: Heart,
     color: "from-orange-500 to-red-500",
-    bgColor: "bg-orange-50",
+    bgColor: "bg-orange-50 dark:bg-slate-900/70",
     gradient: "from-orange-600 to-red-600",
     description: "Creating sustainable income opportunities and breaking the cycle of poverty",
     problems: [
@@ -258,7 +260,7 @@ const PROJECT_CATEGORIES = {
     subTitle: "শিক্ষা ও নারী ক্ষমতায়ন",
     icon: GraduationCap,
     color: "from-purple-500 to-pink-500",
-    bgColor: "bg-purple-50",
+    bgColor: "bg-purple-50 dark:bg-slate-900/70",
     gradient: "from-purple-600 to-pink-600",
     description: "Breaking barriers to education and empowering women and girls",
     problems: [
@@ -362,19 +364,17 @@ const PROJECT_CATEGORIES = {
 
 // Problem Statistics Component
 const ProblemStats = ({ problems, category }) => {
-  const categoryData = PROJECT_CATEGORIES[category];
-  
   return (
-    <div className="bg-red-50 border border-red-200 rounded-xl p-6 mb-8">
+    <div className="bg-red-50 dark:bg-slate-800/90 border border-red-200 dark:border-red-900/60 rounded-xl p-6 mb-8">
       <div className="flex items-center gap-2 mb-4">
-        <AlertTriangle className="w-6 h-6 text-red-600" />
-        <h3 className="text-lg font-bold text-red-800">Major Challenges in Raipur</h3>
+        <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400 shrink-0" />
+        <h3 className="text-lg font-bold text-red-800 dark:text-red-300">Major Challenges in Raipur</h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {problems.map((problem, idx) => (
           <div key={idx} className="flex items-start gap-2 text-sm">
-            <AlertTriangle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-            <span className="text-gray-700">{problem}</span>
+            <AlertTriangle className="w-4 h-4 text-red-500 dark:text-red-400 mt-0.5 shrink-0" />
+            <span className="text-gray-700 dark:text-slate-300">{problem}</span>
           </div>
         ))}
       </div>
@@ -384,19 +384,17 @@ const ProblemStats = ({ problems, category }) => {
 
 // Solution Component
 const Solutions = ({ solutions, category }) => {
-  const categoryData = PROJECT_CATEGORIES[category];
-  
   return (
-    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 mb-8">
+    <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 rounded-xl p-6 mb-8">
       <div className="flex items-center gap-2 mb-4">
-        <CheckCircle className="w-6 h-6 text-emerald-600" />
-        <h3 className="text-lg font-bold text-emerald-800">Our Solutions</h3>
+        <CheckCircle className="w-6 h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <h3 className="text-lg font-bold text-emerald-800 dark:text-emerald-300">Our Solutions</h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {solutions.map((solution, idx) => (
           <div key={idx} className="flex items-start gap-2 text-sm">
-            <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
-            <span className="text-gray-700">{solution}</span>
+            <CheckCircle className="w-4 h-4 text-emerald-500 dark:text-emerald-400 mt-0.5 shrink-0" />
+            <span className="text-gray-700 dark:text-slate-300">{solution}</span>
           </div>
         ))}
       </div>
@@ -408,6 +406,41 @@ export default function ProjectsPage() {
   const [activeCategory, setActiveCategory] = useState("river_erosion");
   const [selectedProject, setSelectedProject] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [tabScroll, setTabScroll] = useState({ left: false, right: true });
+  const tabsContainerRef = useRef(null);
+  const tabRefs = useRef({});
+
+  const updateTabScrollState = () => {
+    const container = tabsContainerRef.current;
+    if (!container) return;
+    setTabScroll({
+      left: container.scrollLeft > 8,
+      right: container.scrollLeft + container.clientWidth < container.scrollWidth - 8,
+    });
+  };
+
+  useEffect(() => {
+    const container = tabsContainerRef.current;
+    const activeTab = tabRefs.current[activeCategory];
+    if (container && activeTab) {
+      const targetLeft =
+        activeTab.offsetLeft - container.clientWidth / 2 + activeTab.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+    }
+    const timer = setTimeout(updateTabScrollState, 350);
+    updateTabScrollState();
+    window.addEventListener("resize", updateTabScrollState);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", updateTabScrollState);
+    };
+  }, [activeCategory]);
+
+  const nudgeTabs = (direction) => {
+    const container = tabsContainerRef.current;
+    if (!container) return;
+    container.scrollBy({ left: direction * 200, behavior: "smooth" });
+  };
 
   const currentCategory = PROJECT_CATEGORIES[activeCategory];
   const CategoryIcon = currentCategory.icon;
@@ -419,8 +452,8 @@ export default function ProjectsPage() {
 
   const getStatusColor = (status) => {
     return status === "active" 
-      ? "bg-green-100 text-green-700" 
-      : "bg-blue-100 text-blue-700";
+      ? "bg-green-100 dark:bg-emerald-950/60 text-green-700 dark:text-emerald-300" 
+      : "bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300";
   };
 
   const formatDate = (dateString) => {
@@ -432,7 +465,7 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-950 dark:to-slate-900">
       {/* Hero Section with Raipur Context */}
       <HeroProp
         title="Raipur Development Initiative"
@@ -445,13 +478,15 @@ export default function ProjectsPage() {
       {/* Problem Overview Banner */}
       <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white py-4">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5" />
-              <span className="font-semibold">Crisis Alert:</span>
-              <span className="text-sm">Raipur faces severe river erosion, flooding, poverty, and education challenges</span>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
+            <div className="flex items-start sm:items-center gap-2">
+              <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 sm:mt-0" />
+              <p className="text-sm leading-snug">
+                <span className="font-semibold mr-1.5">Crisis Alert:</span>
+                Raipur faces severe river erosion, flooding, poverty, and education challenges
+              </p>
             </div>
-            <div className="flex items-center gap-4 text-sm">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm">
               <span>🌊 10,000+ displaced</span>
               <span>💧 50,000+ flood-affected</span>
               <span>📚 40% dropout rate</span>
@@ -461,46 +496,80 @@ export default function ProjectsPage() {
       </div>
 
       {/* Category Navigation */}
-      <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm shadow-sm">
-        <div className="container mx-auto px-4">
-          <div className="flex overflow-x-auto py-4 gap-2 scrollbar-hide">
+      <div className="sticky top-[62px] lg:top-[64px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b border-slate-200/70 dark:border-slate-800">
+        <div className="container mx-auto px-4 relative">
+          <div
+            ref={tabsContainerRef}
+            onScroll={updateTabScrollState}
+            className="flex lg:grid lg:grid-cols-4 overflow-x-auto py-3.5 gap-2.5 scrollbar-hide scroll-smooth"
+          >
             {Object.entries(PROJECT_CATEGORIES).map(([key, category]) => {
               const Icon = category.icon;
               const isActive = activeCategory === key;
               return (
                 <button
                   key={key}
+                  ref={(el) => {
+                    tabRefs.current[key] = el;
+                  }}
+                  type="button"
                   onClick={() => setActiveCategory(key)}
-                  className={`flex flex-col items-center gap-1 px-6 py-3 rounded-xl transition-all duration-300 whitespace-nowrap ${
+                  className={`flex flex-col items-center justify-center gap-1 px-4 sm:px-5 py-3 rounded-xl transition-all duration-300 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? `bg-gradient-to-r ${category.color} text-white shadow-lg transform scale-105`
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      ? `bg-gradient-to-r ${category.color} text-white shadow-lg`
+                      : "bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-200 dark:hover:bg-slate-700"
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-5 h-5 shrink-0" />
                   <span className="font-medium text-sm">{category.title}</span>
                   <span className="text-xs opacity-80 hidden md:block">{category.subTitle}</span>
                 </button>
               );
             })}
           </div>
+          {tabScroll.left && (
+            <>
+              <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-white dark:from-slate-900 to-transparent lg:hidden" />
+              <button
+                type="button"
+                aria-label="Scroll categories left"
+                onClick={() => nudgeTabs(-1)}
+                className="lg:hidden absolute left-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            </>
+          )}
+          {tabScroll.right && (
+            <>
+              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-white dark:from-slate-900 to-transparent lg:hidden" />
+              <button
+                type="button"
+                aria-label="Scroll categories right"
+                onClick={() => nudgeTabs(1)}
+                className="lg:hidden absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white/95 dark:bg-slate-800/95 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
         </div>
       </div>
 
       {/* Category Header with Problems and Solutions */}
-      <div className={`${currentCategory.bgColor} py-12`}>
+      <div className={`${currentCategory.bgColor} py-12 border-b border-slate-200/60 dark:border-slate-800`}>
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-2 bg-white rounded-full px-4 py-2 mb-4 shadow-sm">
-                <CategoryIcon className="w-5 h-5" style={{ color: currentCategory.color.split(" ")[1] }} />
-                <span className="text-sm font-semibold">Raipur Initiative</span>
+              <div className="inline-flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-full px-4 py-2 mb-4 shadow-sm">
+                <CategoryIcon className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">Raipur Initiative</span>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-3">
+              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-3">
                 {currentCategory.title}
               </h2>
-              <p className="text-lg text-gray-700">{currentCategory.subTitle}</p>
-              <p className="text-gray-600 mt-2">{currentCategory.description}</p>
+              <p className="text-lg text-gray-700 dark:text-slate-300">{currentCategory.subTitle}</p>
+              <p className="text-gray-600 dark:text-slate-400 mt-2">{currentCategory.description}</p>
             </div>
 
             {/* Problems and Solutions for this category */}
@@ -513,8 +582,8 @@ export default function ProjectsPage() {
       {/* Projects Grid */}
       <div className="container mx-auto px-4 py-12">
         <div className="mb-8 text-center">
-          <h3 className="text-2xl font-bold text-gray-800 mb-2">Ongoing & Completed Projects</h3>
-          <p className="text-gray-600">Making a real difference in Raipur communities</p>
+          <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Ongoing & Completed Projects</h3>
+          <p className="text-gray-600 dark:text-slate-400">Making a real difference in Raipur communities</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -525,38 +594,38 @@ export default function ProjectsPage() {
               <div
                 key={project.id}
                 onClick={() => handleProjectClick(project)}
-                className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 cursor-pointer group"
+                className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 cursor-pointer group"
               >
                 <div className={`h-3 bg-gradient-to-r ${currentCategory.color}`} />
                 <div className="p-6">
-                  <div className="flex justify-between items-start mb-3">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(project.status)}`}>
+                  <div className="flex justify-between items-start gap-2 mb-3">
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${getStatusColor(project.status)}`}>
                       {project.status === "active" ? "🟢 Active" : "✅ Completed"}
                     </span>
-                    <span className="text-xs text-gray-500 flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
+                    <span className="text-xs text-gray-500 dark:text-slate-400 flex items-center gap-1 text-right">
+                      <MapPin className="w-3 h-3 shrink-0" />
                       {project.location}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-bold mb-2 group-hover:text-emerald-600 transition-colors">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                     {project.title}
                   </h3>
-                  <p className="text-gray-600 mb-4 text-sm">
+                  <p className="text-gray-600 dark:text-slate-300 mb-4 text-sm">
                     {project.description}
                   </p>
 
                   {/* Beneficiaries & Impact */}
                   <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-gray-50 p-2 rounded-lg text-center">
-                      <Users className="w-4 h-4 mx-auto text-emerald-600 mb-1" />
-                      <p className="text-xs text-gray-600">Beneficiaries</p>
-                      <p className="text-sm font-semibold">{project.beneficiaries}</p>
+                    <div className="bg-gray-50 dark:bg-slate-800/70 p-2.5 rounded-lg text-center">
+                      <Users className="w-4 h-4 mx-auto text-emerald-600 dark:text-emerald-400 mb-1" />
+                      <p className="text-xs text-gray-600 dark:text-slate-400">Beneficiaries</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{project.beneficiaries}</p>
                     </div>
-                    <div className="bg-gray-50 p-2 rounded-lg text-center">
-                      <Target className="w-4 h-4 mx-auto text-emerald-600 mb-1" />
-                      <p className="text-xs text-gray-600">Impact</p>
-                      <p className="text-sm font-semibold">{project.impact}</p>
+                    <div className="bg-gray-50 dark:bg-slate-800/70 p-2.5 rounded-lg text-center">
+                      <Target className="w-4 h-4 mx-auto text-emerald-600 dark:text-emerald-400 mb-1" />
+                      <p className="text-xs text-gray-600 dark:text-slate-400">Impact</p>
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">{project.impact}</p>
                     </div>
                   </div>
 
@@ -564,10 +633,10 @@ export default function ProjectsPage() {
                   {project.goal > 0 && (
                     <div className="mb-4">
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-600">Funding Progress</span>
-                        <span className="font-semibold">৳{project.raised.toLocaleString()} / ৳{project.goal.toLocaleString()}</span>
+                        <span className="text-gray-600 dark:text-slate-400">Funding Progress</span>
+                        <span className="font-semibold text-slate-900 dark:text-white">৳{project.raised.toLocaleString()} / ৳{project.goal.toLocaleString()}</span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="w-full bg-gray-200 dark:bg-slate-800 rounded-full h-2">
                         <div
                           className={`bg-gradient-to-r ${currentCategory.color} h-2 rounded-full transition-all duration-500`}
                           style={{ width: `${Math.min(progress, 100)}%` }}
@@ -576,7 +645,7 @@ export default function ProjectsPage() {
                     </div>
                   )}
 
-                  <button className="mt-2 text-emerald-600 font-medium flex items-center gap-1 group-hover:gap-2 transition-all">
+                  <button type="button" className="mt-2 text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1 group-hover:gap-2 transition-all">
                     Learn More <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -615,11 +684,11 @@ export default function ProjectsPage() {
               Your support can help us address erosion, flooding, poverty, and education challenges
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-white text-emerald-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-all flex items-center justify-center gap-2">
+              <button type="button" className="bg-white text-emerald-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-all flex items-center justify-center gap-2 cursor-pointer">
                 <HandHeart className="w-5 h-5" />
                 Donate Now
               </button>
-              <button className="border-2 border-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-all flex items-center justify-center gap-2">
+              <button type="button" className="border-2 border-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-all flex items-center justify-center gap-2 cursor-pointer">
                 <Users className="w-5 h-5" />
                 Become a Volunteer
               </button>
@@ -631,19 +700,21 @@ export default function ProjectsPage() {
       {/* Project Modal */}
       {showModal && selectedProject && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className={`h-2 bg-gradient-to-r ${currentCategory.color}`} />
-            <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center">
-              <h2 className="text-2xl font-bold">{selectedProject.title}</h2>
+            <div className="sticky top-0 bg-white dark:bg-slate-900 p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">{selectedProject.title}</h2>
               <button
+                type="button"
+                aria-label="Close modal"
                 onClick={() => setShowModal(false)}
-                className="text-gray-500 hover:text-gray-700 text-2xl"
+                className="text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white text-2xl cursor-pointer"
               >
                 ✕
               </button>
@@ -651,8 +722,8 @@ export default function ProjectsPage() {
             <div className="p-6">
               <div className="grid md:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <h3 className="font-semibold mb-2">Project Details</h3>
-                  <div className="space-y-2 text-sm">
+                  <h3 className="font-semibold text-slate-900 dark:text-white mb-2">Project Details</h3>
+                  <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
                     <p><strong>📍 Location:</strong> {selectedProject.location}</p>
                     <p><strong>📅 Start Date:</strong> {formatDate(selectedProject.startDate)}</p>
                     <p><strong>📅 End Date:</strong> {formatDate(selectedProject.endDate)}</p>
@@ -661,8 +732,8 @@ export default function ProjectsPage() {
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-2">Impact Metrics</h3>
-                  <div className="bg-emerald-50 p-4 rounded-lg space-y-2">
+                  <h3 className="font-semibold text-slate-900 dark:text-white mb-2">Impact Metrics</h3>
+                  <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 p-4 rounded-lg space-y-2 text-sm text-slate-700 dark:text-slate-200">
                     <p><strong>🎯 Impact:</strong> {selectedProject.impact}</p>
                     <p><strong>👥 Beneficiaries:</strong> {selectedProject.beneficiaries}</p>
                   </div>
@@ -670,16 +741,16 @@ export default function ProjectsPage() {
               </div>
 
               <div className="mb-6">
-                <h3 className="font-semibold mb-2">About the Project</h3>
-                <p className="text-gray-700">{selectedProject.description}</p>
+                <h3 className="font-semibold text-slate-900 dark:text-white mb-2">About the Project</h3>
+                <p className="text-gray-700 dark:text-slate-300">{selectedProject.description}</p>
               </div>
 
               <div className="mb-6">
-                <h3 className="font-semibold mb-2">Recent Updates</h3>
+                <h3 className="font-semibold text-slate-900 dark:text-white mb-2">Recent Updates</h3>
                 <ul className="space-y-2">
                   {selectedProject.updates.map((update, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm">
-                      <CheckCircle className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
+                    <li key={idx} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                      <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
                       <span>{update}</span>
                     </li>
                   ))}
@@ -688,11 +759,11 @@ export default function ProjectsPage() {
 
               {selectedProject.goal > 0 && (
                 <div className="mb-6">
-                  <div className="flex justify-between text-sm mb-2">
+                  <div className="flex justify-between text-sm mb-2 text-slate-700 dark:text-slate-300">
                     <span>Funding Progress</span>
-                    <span className="font-semibold">৳{selectedProject.raised.toLocaleString()} / ৳{selectedProject.goal.toLocaleString()}</span>
+                    <span className="font-semibold text-slate-900 dark:text-white">৳{selectedProject.raised.toLocaleString()} / ৳{selectedProject.goal.toLocaleString()}</span>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3">
+                  <div className="w-full bg-gray-200 dark:bg-slate-800 rounded-full h-3">
                     <div
                       className={`bg-gradient-to-r ${currentCategory.color} h-3 rounded-full transition-all duration-500`}
                       style={{ width: `${(selectedProject.raised / selectedProject.goal) * 100}%` }}
@@ -701,7 +772,7 @@ export default function ProjectsPage() {
                 </div>
               )}
 
-              <button className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+              <button type="button" className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3 rounded-lg font-semibold hover:shadow-lg transition-all cursor-pointer">
                 Support This Project
               </button>
             </div>

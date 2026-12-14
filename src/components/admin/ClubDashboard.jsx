@@ -1,635 +1,1089 @@
+// components/admin/ClubDashboard.jsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import {
   Users,
   Calendar,
   DollarSign,
   Heart,
-  TrendingUp,
-  TrendingDown,
   UserCheck,
   UserPlus,
   Clock,
-  CheckCircle,
-  Activity,
-  ArrowUpRight,
-  Download,
+  Check,
+  X,
   RefreshCw,
   Plus,
   CalendarDays,
-  CreditCard,
-  FolderKanban,
   Shield,
-  Ticket,
-  Mail,
   ChevronRight,
-  Eye,
-  Building,
-  Sparkles,
-  Award,
-  Layers,
   ArrowRight,
+  MapPin,
+  AlertCircle,
+  Loader2,
+  FileCheck,
 } from "lucide-react";
 import api from "@/config/api";
+import { useAuth } from "@/context/AuthContext";
+
+const RANGE_OPTIONS = [
+  { id: "today", label: "Today" },
+  { id: "week", label: "7 Days" },
+  { id: "month", label: "30 Days" },
+  { id: "year", label: "1 Year" },
+  { id: "all", label: "All Time" },
+];
+
+function formatBDT(amount) {
+  const num = Number(amount) || 0;
+  return `৳${num.toLocaleString("en-IN")}`;
+}
+
+function formatRelativeTime(iso) {
+  if (!iso) return "";
+  const diffSec = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(iso).getTime()) / 1000)
+  );
+  if (diffSec < 60) return "Just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatEventDateParts(targetDate, fallbackDate) {
+  const dt = targetDate ? new Date(targetDate) : fallbackDate ? new Date(fallbackDate) : null;
+  if (dt && !Number.isNaN(dt.getTime())) {
+    return {
+      month: dt.toLocaleDateString("en-US", { month: "short" }),
+      day: String(dt.getDate()).padStart(2, "0"),
+    };
+  }
+  const parts = String(fallbackDate || "TBA").split(" ");
+  return {
+    month: (parts[0] || "TBA").slice(0, 3),
+    day: (parts[1] || "--").replace(",", ""),
+  };
+}
+
+const ACTIVITY_ICONS = {
+  application: UserCheck,
+  member: Shield,
+  payment: DollarSign,
+  event: Calendar,
+  event_request: UserPlus,
+  interest: Heart,
+};
 
 const ClubDashboard = () => {
-  const [activeTab, setActiveTab] = useState("overview");
-  const [timeRange, setTimeRange] = useState("month");
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-  // Dynamic dashboard state
-  const [stats, setStats] = useState({
-    members: {
-      total: 156,
-      active: 142,
-      pending: 14,
-      newThisMonth: 12,
-      founding: 18,
-      managing: 14,
-      patron: 24,
-      donor: 32,
-      general: 68,
+  const [timeRange, setTimeRange] = useState("month");
+  const [queueTab, setQueueTab] = useState("applications"); // "applications" | "eventRequests" | "interests"
+  const [breakdownView, setBreakdownView] = useState("directory"); // "directory" | "tiers"
+  const [busyActionId, setBusyActionId] = useState(null);
+
+  const {
+    data: summary,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["admin-dashboard", "summary", timeRange],
+    queryFn: async () => {
+      const res = await api.get(`/dashboard/summary?range=${timeRange}`);
+      if (!res.data?.success) {
+        throw new Error(res.data?.message || "Failed to load dashboard data");
+      }
+      return res.data.data;
     },
-    events: {
-      total: 24,
-      upcoming: 8,
-      completed: 16,
-      attendees: 1250,
-      avgAttendance: 78,
-    },
-    finance: {
-      totalCollection: 485000,
-      monthlyTarget: 120000,
-      monthlyCollected: 105000,
-      pendingFees: 15000,
-      collectionRate: 87.5,
-    },
-    applications: {
-      total: 45,
-      pending: 23,
-      approved: 15,
-      rejected: 7,
-    },
+    staleTime: 20_000,
+    retry: 1,
   });
 
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
-  const [eventsLoading, setEventsLoading] = useState(true);
+  // Live inline Approve / Reject for pending Membership Applications
+  const reviewApplicationMutation = useMutation({
+    mutationFn: async ({ userId, status }) => {
+      const res = await api.put(`/auth/review-user/${userId}`, {
+        status,
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: user?._id || "",
+        reviewedName: user?.name || "Admin",
+      });
+      return res.data;
+    },
+    onMutate: ({ userId }) => setBusyActionId(`app-${userId}`),
+    onSuccess: (_, { status }) => {
+      toast.success(
+        status === "approved"
+          ? "Membership application approved."
+          : "Membership application rejected."
+      );
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["applications"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message || "Could not update application status."
+      );
+    },
+    onSettled: () => setBusyActionId(null),
+  });
 
-  // Fetch real events from backend
-  useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        setEventsLoading(true);
-        const res = await api.get('/events');
-        const raw = res.data?.events?.data ?? res.data?.data ?? [];
-        // Only show published, sort by targetDate
-        const published = raw
-          .filter(e => !e.status || e.status === 'published')
-          .sort((a, b) => new Date(a.targetDate || a.date) - new Date(b.targetDate || b.date));
-
-        // Update events stats with real data
-        const now = new Date();
-        const upcoming = published.filter(e => new Date(e.targetDate || e.date) >= now);
-        const completed = published.filter(e => new Date(e.targetDate || e.date) < now);
-        const totalAttendees = published.reduce((sum, e) => sum + (e.registeredCount || 0), 0);
-
-        setStats(prev => ({
-          ...prev,
-          events: {
-            total: published.length,
-            upcoming: upcoming.length,
-            completed: completed.length,
-            attendees: totalAttendees,
-            avgAttendance: published.length > 0 ? Math.round(totalAttendees / published.length) : 0,
-          },
-        }));
-
-        // Format for dashboard cards — take next 3 upcoming events
-        const dashboardEvents = upcoming.slice(0, 3).map(evt => {
-          const dateStr = evt.date || (evt.targetDate ? new Date(evt.targetDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBA');
-          return {
-            id: evt._id || evt.id,
-            title: evt.title || 'Untitled Event',
-            date: dateStr,
-            time: evt.venueDetails || '',
-            attendees: evt.registeredCount || 0,
-            category: evt.eventType ? evt.eventType.charAt(0).toUpperCase() + evt.eventType.slice(1) : 'Event',
-            status: 'Upcoming',
-          };
-        });
-        setUpcomingEvents(dashboardEvents);
-      } catch (err) {
-        console.error('Dashboard events fetch error:', err);
-        setUpcomingEvents([]);
-      } finally {
-        setEventsLoading(false);
-      }
-    };
-    fetchEvents();
-  }, []);
+  // Live inline Approve / Reject for pending Event Join Requests
+  const reviewEventRequestMutation = useMutation({
+    mutationFn: async ({ requestId, status }) => {
+      const res = await api.put(`/events/requests/${requestId}`, { status });
+      return res.data;
+    },
+    onMutate: ({ requestId }) => setBusyActionId(`evreq-${requestId}`),
+    onSuccess: (_, { status }) => {
+      toast.success(
+        status === "approved"
+          ? "Event join request approved."
+          : "Event join request rejected."
+      );
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+    onError: (err) => {
+      toast.error(
+        err?.response?.data?.message || "Could not update event request."
+      );
+    },
+    onSettled: () => setBusyActionId(null),
+  });
 
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 600);
+    refetch();
+    queryClient.invalidateQueries({ queryKey: ["admin-dashboard", "shell"] });
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat("en-BD", {
-      style: "currency",
-      currency: "BDT",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="h-24 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-32 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 animate-pulse"
+            />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 h-96 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 animate-pulse" />
+          <div className="lg:col-span-4 h-96 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 animate-pulse" />
+        </div>
+      </div>
+    );
+  }
 
-  const recentActivities = [
-    {
-      id: 1,
-      title: "New member application approved",
-      desc: "Md. Asaduzzaman joined as Founding Member",
-      time: "10 min ago",
-      icon: UserCheck,
-      color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40",
-    },
-    {
-      id: 2,
-      title: "Annual Member Fee received",
-      desc: "৳5,000 paid via bKash by Rajesh Sharma",
-      time: "45 min ago",
-      icon: DollarSign,
-      color: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40",
-    },
-    {
-      id: 3,
-      title: "New Event published",
-      desc: "Raipur Youth Leadership Summit 2026",
-      time: "2 hours ago",
-      icon: Calendar,
-      color: "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40",
-    },
-    {
-      id: 4,
-      title: "New Interest to Join submission",
-      desc: "Farhana Islam submitted application form",
-      time: "4 hours ago",
-      icon: Heart,
-      color: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40",
-    },
-  ];
+  if (isError || !summary) {
+    return (
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 sm:p-10 text-center max-w-xl mx-auto my-10">
+        <div className="w-11 h-11 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/50 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-4">
+          <AlertCircle className="w-5 h-5" />
+        </div>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          Unable to Load Live Dashboard Data
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+          {error?.response?.data?.message ||
+            error?.message ||
+            "Could not connect to the dashboard analytics endpoint. Ensure your backend server is running and restarted with the latest /dashboard route."}
+        </p>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium transition-colors cursor-pointer"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span>Retry Connection</span>
+        </button>
+      </div>
+    );
+  }
 
-  const quickShortcuts = [
+  const {
+    kpis,
+    directoryBreakdown,
+    registeredTierBreakdown,
+    monthlyRevenue,
+    upcomingEvents,
+    pendingApplicationsQueue,
+    pendingEventRequestsQueue,
+    recentInterestsQueue,
+    recentActivity,
+    generatedAt,
+  } = summary;
+
+  const activeRangeLabel =
+    RANGE_OPTIONS.find((r) => r.id === timeRange)?.label || "30 Days";
+
+  const maxMonthlyRevenue = Math.max(
+    ...monthlyRevenue.map((m) => m.total),
+    1
+  );
+  const totalSixMonthRevenue = monthlyRevenue.reduce(
+    (sum, m) => sum + m.total,
+    0
+  );
+
+  const activeBreakdownRows =
+    breakdownView === "directory"
+      ? directoryBreakdown
+      : registeredTierBreakdown;
+
+  const quickOperations = [
     {
-      title: "Member Roles",
-      desc: "Assign & manage member roles",
+      title: "Review Applications",
+      desc: `${kpis.applications.pending} awaiting decision`,
+      icon: FileCheck,
+      href: "/application",
+    },
+    {
+      title: "Members Management",
+      desc: `${kpis.members.officialDirectoryCount} directory records`,
       icon: Shield,
       href: "/member_manage",
-      color: "from-blue-600 to-indigo-600",
-      badge: "Manage",
     },
     {
-      title: "Member Fees",
-      desc: "Track payments & subscriptions",
-      icon: DollarSign,
-      href: "/member-fee",
-      color: "from-emerald-600 to-teal-600",
-      badge: "Finance",
+      title: "Interest CRM",
+      desc: `${kpis.interests.newCount} new inquiries`,
+      icon: Heart,
+      href: "/interest-persons",
     },
     {
-      title: "Applications",
-      desc: "Review new join requests",
-      icon: UserPlus,
-      href: "/application",
-      color: "from-amber-600 to-orange-600",
-      badge: `${stats.applications.pending} New`,
-    },
-    {
-      title: "Add Event",
-      desc: "Schedule club meetings & events",
+      title: "Create Club Event",
+      desc: `${kpis.events.upcoming} scheduled upcoming`,
       icon: CalendarDays,
       href: "/events/add",
-      color: "from-purple-600 to-pink-600",
-      badge: "Events",
     },
   ];
 
-  // Overview Tab Component
-  const OverviewContent = () => (
-    <div className="space-y-4 sm:space-y-6">
-      {/* ── 4 Main Primary KPI Cards ────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-        {/* Total Members */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700 hover:shadow-md transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-400 dark:text-gray-400 uppercase tracking-wider">
-              Total Members
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-              <Users className="w-4.5 h-4.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              {stats.members.total}
-            </span>
-            <span className="inline-flex items-center text-xs font-bold text-emerald-600 dark:text-emerald-400">
-              <TrendingUp className="w-3 h-3 mr-0.5" /> +{stats.members.newThisMonth}
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>{stats.members.active} active now</span>
-            <Link
-              href="/member_manage"
-              className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-0.5"
-            >
-              Manage <ChevronRight className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
+  const totalPendingReviews =
+    kpis.applications.pending + kpis.events.pendingRequests;
 
-        {/* Total Collections */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700 hover:shadow-md transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-400 dark:text-gray-400 uppercase tracking-wider">
-              Fee Collection
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-              <DollarSign className="w-4.5 h-4.5" />
-            </div>
+  return (
+    <div className="space-y-6">
+      {/* Executive Header Toolbar */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400">
+              Administration · Live Database Overview
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-[-0.02em] mt-1">
+              Executive Dashboard
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+              Synced from MongoDB ·{" "}
+              {generatedAt
+                ? new Date(generatedAt).toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "Live"}
+            </p>
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight truncate">
-              {formatCurrency(stats.finance.totalCollection)}
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-              {stats.finance.collectionRate}% target met
-            </span>
-            <Link
-              href="/member-fee"
-              className="text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center gap-0.5"
-            >
-              Fees <ChevronRight className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
 
-        {/* Club Events */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700 hover:shadow-md transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-400 dark:text-gray-400 uppercase tracking-wider">
-              Upcoming Events
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 flex items-center justify-center text-purple-600 dark:text-purple-400">
-              <Calendar className="w-4.5 h-4.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-              {stats.events.upcoming}
-            </span>
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-              / {stats.events.total} Total
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>{stats.events.attendees} attendees</span>
-            <Link
-              href="/events/all"
-              className="text-purple-600 dark:text-purple-400 font-semibold hover:underline flex items-center gap-0.5"
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Functional Time Range Selector */}
+            <div
+              role="group"
+              aria-label="Filter dashboard time period"
+              className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 overflow-x-auto max-w-full"
             >
-              Events <ChevronRight className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
+              {RANGE_OPTIONS.map((opt) => {
+                const isActive = timeRange === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setTimeRange(opt.id)}
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
 
-        {/* Pending Applications */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700 hover:shadow-md transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-400 dark:text-gray-400 uppercase tracking-wider">
-              Pending Reviews
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <Clock className="w-4.5 h-4.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 tracking-tight">
-              {stats.applications.pending}
-            </span>
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-              applications
-            </span>
-          </div>
-          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
-            <span>{stats.applications.approved} approved</span>
-            <Link
-              href="/application"
-              className="text-amber-600 dark:text-amber-400 font-semibold hover:underline flex items-center gap-0.5"
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isFetching}
+              title="Refresh live statistics"
+              aria-label="Refresh live statistics"
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer disabled:opacity-50"
             >
-              Review <ChevronRight className="w-3 h-3" />
+              <RefreshCw
+                className={`w-4 h-4 ${isFetching ? "animate-spin text-emerald-700 dark:text-emerald-400" : ""}`}
+              />
+            </button>
+
+            <Link
+              href="/events/add"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Event</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* ── Main Two-Column Content Grid ───────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        {/* Left Column (2 Cols on lg) */}
-        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-          {/* Quick Action Shortcuts Grid */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-3.5">
-              <h3 className="text-sm sm:text-base font-bold text-gray-850 dark:text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
-                Quick Admin Actions
-              </h3>
-              <span className="text-xs text-gray-400">Fast shortcuts</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-              {quickShortcuts.map((sc, idx) => {
-                const Icon = sc.icon;
-                return (
-                  <Link
-                    key={idx}
-                    href={sc.href}
-                    className="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-900/40 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/20 border border-gray-100 dark:border-gray-700/70 transition group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
-                        className={`w-9 h-9 rounded-xl bg-linear-to-tr ${sc.color} flex items-center justify-center text-white shrink-0 shadow-xs group-hover:scale-105 transition-transform`}
-                      >
-                        <Icon className="w-4.5 h-4.5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-gray-800 dark:text-white truncate">
-                          {sc.title}
-                        </p>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-400 truncate">
-                          {sc.desc}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 shrink-0 ml-2">
-                      {sc.badge}
-                    </span>
-                  </Link>
-                );
-              })}
+      {/* 4 Primary Live KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* KPI 1: Registered Members & Directory */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              Registered Accounts
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <Users className="w-4 h-4" />
             </div>
           </div>
+          <div className="mt-3 flex items-baseline gap-2.5">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight tabular-nums">
+              {kpis.members.totalUsers}
+            </span>
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+              +{kpis.members.newInRange} ({activeRangeLabel})
+            </span>
+          </div>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums">
+              {kpis.members.approvedUsers} approved ·{" "}
+              {kpis.members.officialDirectoryCount} directory
+            </span>
+            <Link
+              href="/member_manage"
+              className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
+            >
+              Manage <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
 
-          {/* Upcoming Events Table / List */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-4">
+        {/* KPI 2: Live Fee Collection */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              Fee Collection
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <DollarSign className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2 min-w-0">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight tabular-nums truncate">
+              {formatBDT(kpis.finance.totalRevenue)}
+            </span>
+          </div>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums truncate">
+              {formatBDT(kpis.finance.periodRevenue)} in {activeRangeLabel.toLowerCase()} ·{" "}
+              {kpis.finance.successCount} paid
+            </span>
+            <Link
+              href="/member-fee"
+              className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5 shrink-0 ml-2"
+            >
+              Ledger <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* KPI 3: Live Events */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              Club Events
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+              <Calendar className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight tabular-nums">
+              {kpis.events.upcoming}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              upcoming / {kpis.events.total} total
+            </span>
+          </div>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums">
+              {kpis.events.totalRegistrations} seats · {kpis.events.pendingRequests} pending
+            </span>
+            <Link
+              href="/events/all"
+              className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
+            >
+              Events <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* KPI 4: Pending Reviews & Leads */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              Pending Reviews
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center text-amber-700 dark:text-amber-400">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight tabular-nums">
+              {totalPendingReviews}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              + {kpis.interests.newCount} new leads
+            </span>
+          </div>
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums">
+              {kpis.applications.pending} apps · {kpis.events.pendingRequests} event reqs
+            </span>
+            <Link
+              href="/application"
+              className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
+            >
+              Review <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Operations Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        {quickOperations.map((op) => {
+          const Icon = op.icon;
+          return (
+            <Link
+              key={op.href}
+              href={op.href}
+              className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-700/40 dark:hover:border-emerald-500/40 transition-colors group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                    {op.title}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    {op.desc}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors shrink-0" />
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Main 12-Column Analytics & Operations Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left 8 Columns: Action Queues, Revenue Trend, Upcoming Events */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Actionable Pending Review Queues */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-gray-850 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Action Queues
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Review live database submissions directly from the console
+                </p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Admin action queues"
+                className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 self-start sm:self-auto"
+              >
+                {[
+                  {
+                    id: "applications",
+                    label: "Applications",
+                    count: kpis.applications.pending,
+                  },
+                  {
+                    id: "eventRequests",
+                    label: "Event Requests",
+                    count: kpis.events.pendingRequests,
+                  },
+                  {
+                    id: "interests",
+                    label: "Join Leads",
+                    count: kpis.interests.newCount,
+                  },
+                ].map((tab) => {
+                  const active = queueTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setQueueTab(tab.id)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs"
+                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      <span className="text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Tab 1: Pending Membership Applications */}
+            {queueTab === "applications" && (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {pendingApplicationsQueue.length === 0 ? (
+                  <div className="p-8 text-center">
+                    <UserCheck className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      No pending membership applications
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      New member registrations from /register will appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  pendingApplicationsQueue.map((app) => {
+                    const isRowBusy = busyActionId === `app-${app.id}`;
+                    return (
+                      <div
+                        key={app.id}
+                        className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                              {app.name}
+                            </p>
+                            {app.memberId && (
+                              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                {app.memberId}
+                              </span>
+                            )}
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+                              {app.membershipName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                            {app.email} · {app.phone} ·{" "}
+                            {formatRelativeTime(app.createdAt)}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isRowBusy}
+                            onClick={() =>
+                              reviewApplicationMutation.mutate({
+                                userId: app.id,
+                                status: "approved",
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-800 text-white transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            {isRowBusy ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Check className="w-3.5 h-3.5" />
+                            )}
+                            <span>Approve</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isRowBusy}
+                            onClick={() =>
+                              reviewApplicationMutation.mutate({
+                                userId: app.id,
+                                status: "rejected",
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-red-300 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Reject</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div className="px-5 py-3 bg-slate-50/60 dark:bg-slate-950/40 flex justify-end">
+                  <Link
+                    href="/application"
+                    className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Open Full Applications Queue</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 2: Pending Event Join Requests */}
+            {queueTab === "eventRequests" && (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {pendingEventRequestsQueue.length === 0 ? (
+                  <div className="p-8 text-center">
+                    <Calendar className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      No pending event join requests
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Member requests submitted from /events will show up here.
+                    </p>
+                  </div>
+                ) : (
+                  pendingEventRequestsQueue.map((reqItem) => {
+                    const isRowBusy = busyActionId === `evreq-${reqItem.id}`;
+                    return (
+                      <div
+                        key={reqItem.id}
+                        className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                              {reqItem.applicantName}
+                            </p>
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 tabular-nums">
+                              {reqItem.numberOfTickets} seat
+                              {reqItem.numberOfTickets > 1 ? "s" : ""}
+                            </span>
+                            {reqItem.amount > 0 && (
+                              <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                {formatBDT(reqItem.amount)}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                            {reqItem.eventName} ·{" "}
+                            {formatRelativeTime(reqItem.createdAt)}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            disabled={isRowBusy}
+                            onClick={() =>
+                              reviewEventRequestMutation.mutate({
+                                requestId: reqItem.id,
+                                status: "approved",
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-800 text-white transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            {isRowBusy ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Check className="w-3.5 h-3.5" />
+                            )}
+                            <span>Approve</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isRowBusy}
+                            onClick={() =>
+                              reviewEventRequestMutation.mutate({
+                                requestId: reqItem.id,
+                                status: "rejected",
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-red-300 hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>Reject</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div className="px-5 py-3 bg-slate-50/60 dark:bg-slate-950/40 flex justify-end">
+                  <Link
+                    href="/events/requests"
+                    className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Manage All Event Requests</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3: Interest to Join Leads */}
+            {queueTab === "interests" && (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {recentInterestsQueue.length === 0 ? (
+                  <div className="p-8 text-center">
+                    <Heart className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                      No active join inquiries
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Prospective member inquiries submitted at /interest appear here.
+                    </p>
+                  </div>
+                ) : (
+                  recentInterestsQueue.map((lead) => (
+                    <div
+                      key={lead.id}
+                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                            {lead.name}
+                          </p>
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 capitalize">
+                            {lead.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                          {lead.profession || "Prospective member"} · {lead.email}
+                        </p>
+                      </div>
+                      <span className="text-xs text-slate-400 tabular-nums shrink-0">
+                        {formatRelativeTime(lead.createdAt)}
+                      </span>
+                    </div>
+                  ))
+                )}
+                <div className="px-5 py-3 bg-slate-50/60 dark:bg-slate-950/40 flex justify-end">
+                  <Link
+                    href="/interest-persons"
+                    className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Open Interest CRM</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 6-Month Live Fee Collection Chart */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Monthly Revenue Trend
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Completed SSLCommerz &amp; contribution payments over the last 6 months
+                </p>
+              </div>
+              <div className="text-left sm:text-right">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums">
+                  {formatBDT(totalSixMonthRevenue)}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  6-month completed total
+                </p>
+              </div>
+            </div>
+
+            {totalSixMonthRevenue === 0 ? (
+              <div className="py-10 rounded-xl bg-slate-50/80 dark:bg-slate-950/50 border border-dashed border-slate-200 dark:border-slate-800 text-center">
+                <DollarSign className="w-6 h-6 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  No completed payments recorded in the last 6 months
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  {kpis.finance.pendingCount > 0
+                    ? `${kpis.finance.pendingCount} pending transaction(s) totaling ${formatBDT(kpis.finance.pendingAmount)}.`
+                    : "Completed member fee transactions will populate this chart automatically."}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-6 gap-3 items-end h-44 pt-4">
+                {monthlyRevenue.map((bucket) => {
+                  const pct = Math.max(
+                    bucket.total > 0 ? Math.round((bucket.total / maxMonthlyRevenue) * 100) : 4,
+                    4
+                  );
+                  return (
+                    <div
+                      key={bucket.key}
+                      className="flex flex-col items-center h-full justify-end gap-2 group"
+                    >
+                      <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 tabular-nums truncate max-w-full">
+                        {bucket.total > 0 ? formatBDT(bucket.total) : "৳0"}
+                      </span>
+                      <div className="w-full max-w-[44px] flex-1 flex items-end bg-slate-100 dark:bg-slate-800/60 rounded-t-md overflow-hidden">
+                        <div
+                          className={`w-full rounded-t-md transition-all duration-300 ${
+                            bucket.total > 0
+                              ? "bg-emerald-700 dark:bg-emerald-500"
+                              : "bg-slate-200 dark:bg-slate-700"
+                          }`}
+                          style={{ height: `${pct}%` }}
+                          title={`${bucket.label} ${bucket.year}: ${formatBDT(bucket.total)} (${bucket.count} payments)`}
+                        />
+                      </div>
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {bucket.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Upcoming Club Events */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   Upcoming Club Events
-                </h3>
-                <p className="text-xs text-gray-400 dark:text-gray-400">
-                  Scheduled gatherings and initiatives
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Published upcoming gatherings from the Events database
                 </p>
               </div>
               <Link
                 href="/events/all"
-                className="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline flex items-center gap-1"
+                className="text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
               >
-                View All <ArrowRight className="w-3 h-3" />
+                <span>View All</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="divide-y divide-gray-100 dark:divide-gray-700/60">
-              {eventsLoading ? (
-                <div className="py-8 text-center text-xs text-gray-400">Loading events…</div>
-              ) : upcomingEvents.length === 0 ? (
-                <div className="py-8 text-center">
-                  <Calendar className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                  <p className="text-xs text-gray-400">No upcoming events yet</p>
-                  <Link href="/events/add" className="text-xs text-emerald-600 font-bold mt-1 inline-block hover:underline">+ Create Event</Link>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {upcomingEvents.length === 0 ? (
+                <div className="p-8 text-center">
+                  <Calendar className="w-7 h-7 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    No upcoming published events
+                  </p>
+                  <Link
+                    href="/events/add"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline mt-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Schedule a new event</span>
+                  </Link>
                 </div>
-              ) : upcomingEvents.map((evt) => {
-                const dateParts = (evt.date || 'TBA').split(" ");
-                const monthPart = dateParts[0] || '';
-                const dayPart = (dateParts[1] || '').replace(",", "");
-                return (
-                <div
-                  key={evt.id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 hover:bg-gray-50/50 dark:hover:bg-gray-900/20 px-2 rounded-xl transition"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/40 flex flex-col items-center justify-center shrink-0">
-                      <span className="text-[9px] font-extrabold text-purple-600 uppercase">
-                        {monthPart}
-                      </span>
-                      <span className="text-xs font-black text-purple-700 dark:text-purple-300">
-                        {dayPart}
-                      </span>
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-gray-800 dark:text-white truncate">
-                        {evt.title}
-                      </h4>
-                      <p className="text-[11px] text-gray-400 dark:text-gray-400 flex items-center gap-2">
-                        {evt.time && <span>🕒 {evt.time}</span>}
-                        {evt.time && <span>•</span>}
-                        <span>👥 {evt.attendees} Registered</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-end sm:self-center">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400">
-                      {evt.category}
-                    </span>
-                    <Link
-                      href={`/events/all`}
-                      className="text-xs font-bold px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 transition"
+              ) : (
+                upcomingEvents.map((evt) => {
+                  const { month, day } = formatEventDateParts(
+                    evt.targetDate,
+                    evt.date
+                  );
+                  return (
+                    <div
+                      key={evt.id}
+                      className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
                     >
-                      Manage
-                    </Link>
-                  </div>
-                </div>
-                );
-              })}
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex flex-col items-center justify-center shrink-0">
+                          <span className="text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-400 leading-none">
+                            {month}
+                          </span>
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white tabular-nums mt-0.5 leading-none">
+                            {day}
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                            {evt.title}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{evt.location}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Users className="w-3 h-3 shrink-0" />
+                              <span>
+                                {evt.registeredCount}
+                                {evt.capacity ? ` / ${evt.capacity}` : ""} registered
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-medium capitalize bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          {evt.eventType}
+                        </span>
+                        <Link
+                          href="/events/all"
+                          className="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                        >
+                          Manage
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right Column (1 Col on lg) */}
-        <div className="space-y-4 sm:space-y-6">
-          {/* Membership Categories Breakdown */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700">
-            <h3 className="text-sm sm:text-base font-bold text-gray-850 dark:text-white mb-3">
-              Member Category Breakdown
-            </h3>
-            <div className="space-y-2.5 text-xs">
-              {[
-                { label: "General Members", count: stats.members.general, color: "bg-gray-400", pct: 44 },
-                { label: "Donors", count: stats.members.donor, color: "bg-green-500", pct: 20 },
-                { label: "Patrons", count: stats.members.patron, color: "bg-purple-500", pct: 15 },
-                { label: "Founding Members", count: stats.members.founding, color: "bg-yellow-500", pct: 12 },
-                { label: "Managing Members", count: stats.members.managing, color: "bg-blue-500", pct: 9 },
-              ].map((cat, i) => (
-                <div key={i} className="space-y-1">
-                  <div className="flex justify-between text-gray-700 dark:text-gray-300 font-semibold text-[11px]">
-                    <span>{cat.label}</span>
-                    <span>{cat.count} members ({cat.pct}%)</span>
+        {/* Right 4 Columns: Live Membership Distribution & Real Activity Timeline */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Dynamic Membership Breakdown */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Member Distribution
+              </h2>
+              <div className="inline-flex p-0.5 rounded-md bg-slate-100 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setBreakdownView("directory")}
+                  className={`px-2 py-1 rounded font-medium transition-colors cursor-pointer ${
+                    breakdownView === "directory"
+                      ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  Directory
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBreakdownView("tiers")}
+                  className={`px-2 py-1 rounded font-medium transition-colors cursor-pointer ${
+                    breakdownView === "tiers"
+                      ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  Tiers
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3.5">
+              {activeBreakdownRows.map((row) => (
+                <div key={row.key}>
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                      {row.label}
+                    </span>
+                    <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+                      <strong className="font-semibold text-slate-900 dark:text-white">
+                        {row.count}
+                      </strong>{" "}
+                      ({row.pct}%)
+                    </span>
                   </div>
-                  <div className="w-full h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div
-                      className={`h-full ${cat.color} rounded-full`}
-                      style={{ width: `${cat.pct}%` }}
+                      className="h-full bg-emerald-700 dark:bg-emerald-500 rounded-full transition-all duration-300"
+                      style={{ width: `${row.pct}%` }}
                     />
                   </div>
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Recent Activity Timeline */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 sm:p-5 shadow-xs border border-gray-150 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm sm:text-base font-bold text-gray-850 dark:text-white">
-                Live Club Activity
-              </h3>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            </div>
-
-            <div className="space-y-3">
-              {recentActivities.map((act) => {
-                const Icon = act.icon;
-                return (
-                  <div key={act.id} className="flex items-start gap-3 text-xs">
-                    <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${act.color}`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold text-gray-800 dark:text-white leading-tight">
-                        {act.title}
-                      </p>
-                      <p className="text-[11px] text-gray-400 dark:text-gray-400 truncate mt-0.5">
-                        {act.desc}
-                      </p>
-                      <span className="text-[10px] text-gray-400 font-medium">
-                        {act.time}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* ── Header Toolbar (Compact & Ultra-Responsive) ──────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-2xl border border-gray-150 dark:border-gray-700 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent">
-              Executive Dashboard
-            </h1>
-            <span className="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-              Live
-            </span>
-          </div>
-          <p className="text-xs text-gray-400 dark:text-gray-400 mt-0.5">
-            Raipur Club Management Overview & Analytics
-          </p>
-        </div>
-
-        {/* Action buttons & time selector */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Time range selector pills */}
-          <div className="flex items-center bg-gray-100 dark:bg-gray-900/60 p-1 rounded-xl">
-            {["today", "week", "month", "year"].map((range) => (
-              <button
-                key={range}
-                onClick={() => setTimeRange(range)}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg capitalize transition cursor-pointer ${
-                  timeRange === range
-                    ? "bg-white dark:bg-gray-800 text-emerald-600 dark:text-emerald-400 shadow-xs"
-                    : "text-gray-500 hover:text-gray-800 dark:text-gray-400"
-                }`}
-              >
-                {range}
-              </button>
-            ))}
-          </div>
-
-          {/* Refresh Button */}
-          <button
-            onClick={handleRefresh}
-            title="Refresh dashboard stats"
-            className="p-2 rounded-xl bg-gray-100 dark:bg-gray-900/60 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${isRefreshing ? "animate-spin text-emerald-600" : ""}`}
-            />
-          </button>
-
-          {/* Quick Create Action Button */}
-          <Link
-            href="/member_manage"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-xs active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Manage Roles</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* ── Main Tab Navigation Bar ─────────────────────────── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-        {[
-          { id: "overview", label: "Overview", icon: Layers },
-          { id: "roles", label: "Role & Member Hub", icon: Shield, href: "/member_manage" },
-          { id: "fees", label: "Fee Tracker", icon: DollarSign, href: "/member-fee" },
-          { id: "events", label: "Events & Gatherings", icon: Calendar, href: "/events/all" },
-          { id: "applications", label: "Join Requests", icon: Heart, href: "/application" },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          if (tab.href) {
-            return (
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>
+                {breakdownView === "directory"
+                  ? `${kpis.members.officialDirectoryCount} assigned directory roles`
+                  : `${kpis.members.totalUsers} total accounts`}
+              </span>
               <Link
-                key={tab.id}
-                href={tab.href}
-                className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl bg-white dark:bg-gray-800 border border-gray-150 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-emerald-600 hover:border-emerald-500 transition shrink-0 shadow-2xs"
+                href="/member_manage"
+                className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
               >
-                <Icon className="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-600" />
-                <span>{tab.label}</span>
-                <ArrowUpRight className="w-3 h-3 text-gray-300" />
+                Directory →
               </Link>
-            );
-          }
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold rounded-xl transition shrink-0 cursor-pointer shadow-2xs ${
-                activeTab === tab.id
-                  ? "bg-emerald-600 text-white shadow-emerald-600/20 shadow-md"
-                  : "bg-white dark:bg-gray-800 border border-gray-150 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:text-gray-900"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+            </div>
+          </div>
 
-      {/* ── Render Content ──────────────────────────────────── */}
-      <OverviewContent />
+          {/* Live Recent Club Activity Feed */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-5">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+                Recent Club Activity
+              </h2>
+              <span className="text-[11px] text-slate-400">Live log</span>
+            </div>
+
+            {recentActivity.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-6 text-center">
+                No recent activity recorded yet.
+              </p>
+            ) : (
+              <div className="space-y-3.5">
+                {recentActivity.map((act) => {
+                  const Icon = ACTIVITY_ICONS[act.category] || Users;
+                  return (
+                    <Link
+                      key={act.id}
+                      href={act.href}
+                      className="flex items-start gap-3 group"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5">
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="text-xs font-medium text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors truncate">
+                            {act.title}
+                          </p>
+                          <span className="text-[10px] text-slate-400 tabular-nums shrink-0">
+                            {formatRelativeTime(act.timestamp)}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {act.description}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

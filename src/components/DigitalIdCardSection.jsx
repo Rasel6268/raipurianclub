@@ -97,19 +97,19 @@ export default function DigitalIdCardSection({
       {/* Grid: ID Card Snippet + Recent Activity & Announcements */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* ID Card Quick Look */}
-        <div className="lg:col-span-1 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
+        <div className="lg:col-span-1 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Official Member Card
+              <h3 className="font-semibold text-base text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+                <QrCode className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Official Member Card
               </h3>
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.1em] px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300">
                 Official
               </span>
             </div>
 
             {/* Mini card preview */}
-            <div className="bg-white text-slate-800 rounded-2xl p-4 shadow-lg border border-slate-300 relative overflow-hidden mb-4 select-none transition-transform hover:scale-[1.01]">
+            <div className="bg-white text-slate-800 rounded-xl p-4 shadow-sm border border-slate-300 relative overflow-hidden mb-4 select-none">
               {/* Corner Swoops in Emerald & Gold */}
               <svg
                 viewBox="0 0 120 120"
@@ -124,12 +124,12 @@ export default function DigitalIdCardSection({
               </svg>
               <svg
                 viewBox="0 0 120 120"
-                className="absolute bottom-0 right-0 w-24 h-24 pointer-events-none z-0"
+                className="absolute bottom-0 right-0 w-14 h-14 pointer-events-none z-0 opacity-90"
                 preserveAspectRatio="none"
               >
-                <path d="M120 120 L35 120 C65 85 90 50 120 25 Z" fill="#064e3b" />
+                <path d="M120 120 L55 120 C80 95 100 75 120 50 Z" fill="#064e3b" />
                 <path
-                  d="M120 25 C90 50 65 85 35 120 L26 120 C58 80 84 42 120 14 Z"
+                  d="M120 50 C100 75 80 95 55 120 L47 120 C75 90 95 68 120 40 Z"
                   fill="#d97706"
                 />
               </svg>
@@ -215,11 +215,14 @@ export default function DigitalIdCardSection({
               </div>
 
               {/* Bottom line */}
-              <div className="relative z-10 border-t border-slate-200 pt-1 text-[8px] flex items-center justify-between text-slate-600">
-                <span className="truncate">
-                  📍 {member.village || "Raipur Central"}, {member.district || "Lakshmipur"}
+              <div className="relative z-10 border-t border-slate-200 pt-1.5 pr-8 text-[8.5px] flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-slate-600">
+                <span className="inline-flex items-center gap-1 truncate">
+                  <MapPin className="w-2.5 h-2.5 text-emerald-700 shrink-0" />
+                  <span className="truncate">
+                    {member.village || "Raipur Central"}, {member.district || "Lakshmipur"}
+                  </span>
                 </span>
-                <span className="font-mono text-[#064e3b] font-bold">{member.phone}</span>
+                <span className="font-mono text-[#064e3b] font-bold bg-white/90 px-1 rounded whitespace-nowrap">{member.phone}</span>
               </div>
             </div>
           </div>
@@ -232,90 +235,90 @@ export default function DigitalIdCardSection({
               }
               setIsModalOpen(true);
             }}
-            className="w-full py-2.5 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+            className="w-full py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            Open Full Card & Print <ChevronRight className="w-4 h-4" />
+            Open Full Card &amp; Print <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
         {/* Recent Announcements & Upcoming Agenda */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                <Bell className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Club Bulletins & Announcements
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <h3 className="font-semibold text-base text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
+                <Bell className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" /> Club Bulletins &amp; Announcements
               </h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                Updated Season 2026
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+                Season 2026
               </span>
             </div>
 
-            <div className="space-y-3.5">
-              <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 flex items-start gap-3.5 transition-all hover:border-emerald-200">
-                <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white shrink-0 flex items-center justify-center shadow-xs">
+            <div className="space-y-3">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 shrink-0 flex items-center justify-center">
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">
+                    <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
                       Grand Annual Raipurian Club Gala 2026 Scheduled
                     </h4>
-                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2 py-0.5 rounded-full w-fit">
+                    <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md w-fit tabular-nums">
                       20 Dec 2026
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    Registration is now officially open for all club members. Your Premium Member entry pass has been reserved under your profile.
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                    Registration is now open for all club members. Your member entry pass has been reserved under your profile.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 flex items-start gap-3.5 transition-all hover:border-amber-300">
-                <div className="w-9 h-9 rounded-xl bg-amber-500 text-white shrink-0 flex items-center justify-center shadow-xs">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 shrink-0 flex items-center justify-center">
                   <Award className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">
-                      2026 Community Welfare & Youth Talent Grants
+                    <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
+                      2026 Community Welfare &amp; Youth Talent Grants
                     </h4>
-                    <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 rounded-full w-fit">
+                    <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md w-fit">
                       Welfare Notice
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    The executive committee has invited nominations for 12 deserving students & youth innovators across Raipur.
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                    The executive committee has invited nominations for 12 deserving students and youth innovators across Raipur.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3.5 transition-all hover:border-slate-300">
-                <div className="w-9 h-9 rounded-xl bg-teal-600 text-white shrink-0 flex items-center justify-center shadow-xs">
+              <div className="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-start gap-3.5">
+                <div className="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-400 shrink-0 flex items-center justify-center">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white">
-                      Digital Directory Privacy & Member Verification
+                    <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
+                      Digital Directory Privacy &amp; Member Verification
                     </h4>
-                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded-full w-fit">
+                    <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-md w-fit">
                       Privacy
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                    Remember that your personal mobile number and private addresses remain shielded from the public directory. Only verified members can connect.
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                    Your personal mobile number and private addresses remain shielded from the public directory. Only verified members can connect.
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              Live Raipurian Club Directory Connected
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-2">
+              <span className="inline-flex rounded-full h-2 w-2 bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+              Raipurian Club Directory Active
             </span>
-            <span>ID: <strong className="text-slate-800 dark:text-slate-200 font-mono">{member.memberId}</strong></span>
+            <span className="whitespace-nowrap">ID: <strong className="text-slate-800 dark:text-slate-200 font-mono">{member.memberId}</strong></span>
           </div>
         </div>
       </div>
@@ -382,12 +385,12 @@ export default function DigitalIdCardSection({
                     </svg>
                     <svg
                       viewBox="0 0 120 120"
-                      className="absolute bottom-0 right-0 w-28 h-28 pointer-events-none z-0"
+                      className="absolute bottom-0 right-0 w-16 h-16 pointer-events-none z-0 opacity-90"
                       preserveAspectRatio="none"
                     >
-                      <path d="M120 120 L35 120 C65 85 90 50 120 25 Z" fill="#064e3b" />
+                      <path d="M120 120 L55 120 C80 95 100 75 120 50 Z" fill="#064e3b" />
                       <path
-                        d="M120 25 C90 50 65 85 35 120 L26 120 C58 80 84 42 120 14 Z"
+                        d="M120 50 C100 75 80 95 55 120 L47 120 C75 90 95 68 120 40 Z"
                         fill="#d97706"
                       />
                     </svg>
@@ -473,11 +476,11 @@ export default function DigitalIdCardSection({
                     </div>
 
                     {/* Bottom Line */}
-                    <div className="relative z-10 border-t border-slate-200 pt-1 text-[9px] flex items-center justify-between text-slate-600">
+                    <div className="relative z-10 border-t border-slate-200 pt-1 pr-9 text-[9px] flex items-center justify-between gap-2 text-slate-600">
                       <span className="truncate">
                         📍 {member.village || "Raipur Central"}, {member.district || "Lakshmipur"}
                       </span>
-                      <span className="font-mono text-[#064e3b] font-bold">{member.phone}</span>
+                      <span className="font-mono text-[#064e3b] font-bold bg-white/90 px-1 rounded whitespace-nowrap">{member.phone}</span>
                     </div>
                   </div>
 

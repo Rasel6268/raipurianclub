@@ -127,11 +127,11 @@ const JoinClubInterestForm = () => {
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-float-reverse"></div>
       </div>
 
-      <div className="relative z-10 container mx-auto ">
+      <div className="relative z-10">
         <HeroProp
           title={"Join Our Community"}
           heading1={"Interest to"}
-          heading2={" Join the Club"}
+          heading2={"Join the Club"}
           content={
             "Become a part of our vibrant community. Fill out the form below to express your interest."
           }
@@ -139,7 +139,7 @@ const JoinClubInterestForm = () => {
         />
 
         {/* Form Card */}
-        <div className="max-w-4xl mx-auto mt-12">
+        <div className="max-w-4xl mx-auto mt-10 px-4 sm:px-6 pb-16">
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
             {/* Form Header */}
             <div className="bg-linear-to-r from-emerald-600 to-cyan-600 px-6 py-4">
@@ -278,10 +278,12 @@ const JoinClubInterestForm = () => {
 
               {/* 8. Interested to join the club? */}
               <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                  <HelpCircle className="w-4 h-4" />
-                  Are you interested in participating in the club?{" "}
-                  <span className="text-red-500">*</span>
+                <label className="flex items-start gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                  <HelpCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Are you interested in participating in the club?{" "}
+                    <span className="text-red-500">*</span>
+                  </span>
                 </label>
                 <div className="flex gap-6">
                   <label className="flex items-center gap-2 cursor-pointer">

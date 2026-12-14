@@ -13,14 +13,14 @@ import {
   Trophy,
   Users,
   Award,
-  Sparkles,
-  Heart,
-  Gift,
   HandHeart,
+  X,
 } from "lucide-react";
 import MemberCard from "./Members/MemberCard";
 import FundingMemberCard from "./Members/FundingMemberCard";
 import DreamerCard from "./Members/DreamerCard";
+import PatronSpotlightCard from "./Members/PatronSpotlightCard";
+import DonorMemberCard from "./Members/DonorMemberCard";
 import HeroProp from "./HeroProp";
 
 const MemberDirectory = () => {
@@ -290,14 +290,60 @@ const MemberDirectory = () => {
         "https://ik.imagekit.io/4j8cdjgsk/WhatsApp%20Image%202026-10-22%20at%2023.51.47.jpeg",
       social: { linkedin: "#", website: "#" },
     },
+    {
+      id: 2,
+      name: "Md Billal Hossain",
+      memberType: "Donor Member",
+      donorLevel: "Platinum Donor",
+      memberId: "RPM-DON-002",
+      email: "example@gmail.com",
+      phone: "+88 01822999001",
+      location: "Telibandha, Raipur",
+      company: "Khandelwal Industries",
+      profession: "Industrialist",
+      joinedDate: "2021",
+      totalDonation: "",
+      interests: ["Infrastructure", "Education", "Healthcare"],
+      contributions: ["School Building Donor", "Medical Camp Sponsor"],
+      achievements: [
+        "Platinum Donor Recognition 2024",
+        "Community Champion Award",
+      ],
+      bio: "Industrialist committed to community development through strategic donations.",
+      image:
+        "https://ik.imagekit.io/4j8cdjgsk/WhatsApp%20Image%202026-10-22%20at%2023.51.47.jpeg",
+      social: { linkedin: "#", website: "#" },
+    },
   ];
   // Life Members Data
   const lifeMembers = [
     {
       id: 1,
-      name: "Md Delwar Hossain Bhuiyan",
+      name: "Md Iqbal Hossain",
       memberType: "Life Member",
       memberId: "RPM-LM-001",
+      email: "[EMAIL_ADDRESS]",
+      phone: "+88 018xxxxxxxx",
+      location: "Telibandha, Raipur",
+      company: "Khandelwal Industries",
+      profession: "Business (Land Development)",
+      joinedDate: "2021",
+      interests: ["Infrastructure", "Education", "Healthcare"],
+      contributions: ["School Building Donor", "Medical Camp Sponsor"],
+      achievements: [
+        "Life Member Recognition",
+        "Community Champion Award",
+      ],
+      bio: "Industrialist committed to community development through strategic donations.",
+      image:
+        "https://ik.imagekit.io/8c0mxhpxes/life-1.png",
+      social: { linkedin: "#", website: "#" },
+    },
+    {
+      id: 2,
+      name: "Md Delwar Hossain Bhuiyan",
+      memberType: "Life Member",
+      memberId: "RPM-LM-002",
       email: "[EMAIL_ADDRESS]",
       phone: "+88 018xxxxxxxx",
       location: "Telibandha, Raipur",
@@ -371,7 +417,7 @@ const MemberDirectory = () => {
       profession: "Creative Designer",
       joinedDate: "2020",
       image:
-        "https://res.cloudinary.com/doumlnejx/image/upload/v1777554338/WhatsApp_Image_2026-04-30_at_7.03.55_PM_1_k4jj6y.jpg",
+        "https://ik.imagekit.io/8c0mxhpxes/F2.png?updatedAt=1796545657903",
       bio: "Founding member and creative designer behind Raipurian's brand identity.",
     },
     {
@@ -609,7 +655,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/19.png",
       bio: "Founding member contributing to community initiatives.",
     },
     {
@@ -735,7 +781,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://res.cloudinary.com/doumlnejx/image/upload/v1777616720/WhatsApp_Image_2026-05-01_at_12.03.07_PM_p0s0rq.jpg",
+        "https://ik.imagekit.io/8c0mxhpxes/28.png?updatedAt=1796545657820",
       bio: "Founding member actively involved in community initiatives.",
     },
     {
@@ -763,7 +809,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/30.png?updatedAt=1796545657902",
       bio: "Founding member dedicated to community service.",
     },
     {
@@ -791,7 +837,7 @@ const MemberDirectory = () => {
       profession: "Medical Doctor",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/32.png?updatedAt=1796545657729",
       bio: "Founding member and medical professional.",
     },
     {
@@ -818,7 +864,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/34.png?updatedAt=1796545657893",
       bio: "Founding member dedicated to community welfare.",
     },
     {
@@ -873,7 +919,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/38.png?updatedAt=1796545657816",
       bio: "Founding member dedicated to community service.",
     },
     {
@@ -901,7 +947,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/40.png?updatedAt=1796545657818",
       bio: "Founding member based in Portugal.",
     },
     {
@@ -943,7 +989,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://res.cloudinary.com/doumlnejx/image/upload/v1777617321/WhatsApp_Image_2026-05-01_at_12.16.13_PM_p9zevw.jpg",
+        "https://ik.imagekit.io/8c0mxhpxes/43.png?updatedAt=1796545657586",
       bio: "Founding member dedicated to community welfare.",
     },
     {
@@ -971,7 +1017,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/45.png?updatedAt=1796545657968",
       bio: "Founding member contributing to community growth.",
     },
     {
@@ -985,7 +1031,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/46.png?updatedAt=1796545657899",
       bio: "Founding member dedicated to community service.",
     },
     {
@@ -1013,7 +1059,7 @@ const MemberDirectory = () => {
       profession: "House Wife",
       joinedDate: "2026",
       image:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/48.png?updatedAt=1796545657615",
       bio: "Founding member committed to community development.",
     },
     {
@@ -1027,7 +1073,7 @@ const MemberDirectory = () => {
       profession: "Medical Doctor",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/49.png?updatedAt=1796545657911",
       bio: "Founding member and medical professional.",
     },
     {
@@ -1055,7 +1101,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://ik.imagekit.io/4j8cdjgsk/ANZUMAN%20ARA%20BEGUM%20Founder%20member%20no%20-%2051%20.jpeg",
+        "https://ik.imagekit.io/8c0mxhpxes/51.png",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1158,7 +1204,7 @@ const MemberDirectory = () => {
     },
     {
       id: 159,
-      name: "Rubel",
+      name: "Mohammed Rubel",
       memberType: "Founding Member",
       memberId: "RPM-FND-059",
       email: "rubel@raipurian.com",
@@ -1167,7 +1213,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=2070&auto=format&fit=crop",
+        "https://ik.imagekit.io/8c0mxhpxes/59.png?updatedAt=1796545657631",
       bio: "Founding member dedicated to community welfare.",
     },
     {
@@ -1195,7 +1241,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "",
+        "https://ik.imagekit.io/8c0mxhpxes/61.png?updatedAt=1796545657978",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1209,7 +1255,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "",
+        "https://ik.imagekit.io/8c0mxhpxes/62.png?updatedAt=1796545657589",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1251,7 +1297,7 @@ const MemberDirectory = () => {
       profession: "Professional",
       joinedDate: "2020",
       image:
-        "https://res.cloudinary.com/doumlnejx/image/upload/v1777709636/WhatsApp_Image_2026-05-02_at_11.30.24_AM_1_hjun0f.jpg",
+        "https://ik.imagekit.io/8c0mxhpxes/65.png?updatedAt=1796545657609",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1291,7 +1337,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/68.png?updatedAt=1796545657715",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1317,7 +1363,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/70.png?updatedAt=1796545657645",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1395,7 +1441,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/76.png?updatedAt=1796545657721",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1408,7 +1454,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/77.png?updatedAt=1796545657986",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1421,7 +1467,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/78.png?updatedAt=1796545657595",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1539,7 +1585,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/87.png?updatedAt=1796545657647",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1578,7 +1624,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/89.png",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1617,7 +1663,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/93.png?updatedAt=1796545657618",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1635,7 +1681,7 @@ const MemberDirectory = () => {
     },
     {
       id: 195,
-      name: "Kausar Alam",
+      name: "Jannatul FerdousTopy",
       memberType: "Founding Member",
       memberId: "RPM-FND-095",
       email: "example@raipurian.com",
@@ -1643,7 +1689,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/95.png?updatedAt=1796545657518",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1669,7 +1715,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/97.png?updatedAt=1796545657481",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1682,7 +1728,7 @@ const MemberDirectory = () => {
       location: "Raipur",
       profession: "Professional",
       joinedDate: "2020",
-      image: "",
+      image: "https://ik.imagekit.io/8c0mxhpxes/98.png?updatedAt=1796545657419",
       bio: "Founding member passionate about community service.",
     },
     {
@@ -1766,128 +1812,84 @@ const MemberDirectory = () => {
   if (!mounted) return null;
 
   return (
-    <section className="relative min-h-screen bg-linear-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
-      {/* Background Decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-emerald-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-float-slow"></div>
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-float-reverse"></div>
-      </div>
-
+    <section className="relative min-h-screen bg-slate-50/60 dark:bg-slate-950 pb-20">
       <div className="relative z-10">
         {/* Hero Section - Full Width */}
         <HeroProp
           title="Our Community"
           heading1="Member"
           heading2="Directory"
-          content="Meet the incredible individuals shaping our community's future"
+          content="Meet the individuals shaping Raipurian Club's heritage, leadership, and community impact."
           Icon={Users}
         />
 
         {/* Content Container */}
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Search and Filter Bar */}
-          <div className="max-w-4xl mx-auto mb-12">
-            <div className="flex flex-col sm:flex-row gap-4">
+          <div className="max-w-3xl mx-auto mb-14">
+            <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1 relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search by name, profession, or location..."
+                  placeholder="Search name, profession, location..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-300"
+                  className="w-full pl-10 pr-9 py-2.5 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 transition-colors"
                 />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearchTerm("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </div>
               <button
+                type="button"
                 onClick={() => setShowFilters(!showFilters)}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300"
+                className="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-800 rounded-xl shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
               >
-                <Filter className="w-5 h-5" />
+                <Filter className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                 <span>Filters</span>
                 {showFilters ? (
-                  <ChevronUp className="w-4 h-4" />
+                  <ChevronUp className="w-4 h-4 opacity-70" />
                 ) : (
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4 opacity-70" />
                 )}
               </button>
             </div>
 
             {/* Filter Options */}
             {showFilters && (
-              <div className="mt-4 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    onClick={() => setSelectedCategory("all")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "all"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+              <div className="mt-3 p-3.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-xs animate-fade-down">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: "all", label: "All Members" },
+                    { id: "dreamer", label: "Club Dreamer" },
+                    { id: "patron", label: "Patron Member" },
+                    { id: "donor", label: "Donor Members" },
+                    { id: "founding", label: "Founding Members" },
+                    { id: "managing", label: "Managing Members" },
+                    { id: "life", label: "Life Members" },
+                    { id: "general", label: "General Members" },
+                  ].map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        selectedCategory === cat.id
+                          ? "bg-emerald-700 text-white"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700"
                       }`}
-                  >
-                    All Members
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("dreamer")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "dreamer"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    Club Dreamer
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("patron")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "patron"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    Patron Members
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("donor")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "donor"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    Donor Members
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("life")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "life"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    Life Members
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("founding")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "founding"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    Founding Members
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("managing")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "managing"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    Managing Members
-                  </button>
-                  <button
-                    onClick={() => setSelectedCategory("general")}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 ${selectedCategory === "general"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                      }`}
-                  >
-                    General Members
-                  </button>
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             )}
@@ -1895,137 +1897,155 @@ const MemberDirectory = () => {
 
           {/* Member Sections */}
 
-          {/* Club Dreamer Section (Top & Middle Aligned) */}
+          {/* Club Dreamer Section (Top Spotlight) */}
           {(selectedCategory === "all" || selectedCategory === "dreamer") &&
             filteredDreamerMembers.length > 0 && (
               <div className="mb-16">
-                <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-8">
-                  <div className="w-12 h-12 bg-linear-to-br from-amber-500 via-orange-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20 text-white mb-3">
-                    <HandHeart className="w-6 h-6" />
-                  </div>
-                  <div className="flex items-center justify-center gap-2.5 flex-wrap">
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                      Club Dreamer
-                    </h2>
-                    <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/50">
-                      The Hand That Keeps Building This Club
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                    The visionary mind and dedicated hand that conceived, built, and continues to shape Raipurian Club
+                <div className="text-center max-w-2xl mx-auto mb-8">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400 mb-2">
+                    Founder&apos;s Vision
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                    Club Dreamer
+                  </h2>
+                  <div className="w-12 h-0.5 bg-amber-500/80 dark:bg-amber-400/80 rounded-full mx-auto mt-3" />
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-3 leading-relaxed">
+                    The visionary mind and dedicated hand that conceived, built, and continues to shape Raipurian Club.
                   </p>
                 </div>
 
-                {/* Middle Aligned Horizontal Card */}
-                <div className="flex justify-center items-center">
-                  <div className="w-full max-w-4xl lg:max-w-5xl">
-                    {filteredDreamerMembers.map((member) => (
+                <div>
+                  {filteredDreamerMembers.map((member) => {
+                    const expandKey = `dreamer-${member.id}`;
+                    return (
                       <DreamerCard
-                        key={member.id}
+                        key={expandKey}
                         member={member}
-                        expanded={expandedMember === member.id}
-                        onToggle={() => toggleMemberExpand(member.id)}
+                        expanded={expandedMember === expandKey}
+                        onToggle={() => toggleMemberExpand(expandKey)}
                       />
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-          {/* Patron & Donor Members - Side by Side */}
-          <div className="mb-16">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Patron Members Section */}
+          {/* Patron Member Spotlight (Singular / Unique) & Scalable Donor Members Below */}
+          {(((selectedCategory === "all" || selectedCategory === "patron") &&
+            filteredPatronMembers.length > 0) ||
+            ((selectedCategory === "all" || selectedCategory === "donor") &&
+              filteredDonorMembers.length > 0)) && (
+            <div className="mb-16 pt-2">
+              {/* 1. Patron Member Section — Single Centered Spotlight */}
               {(selectedCategory === "all" || selectedCategory === "patron") &&
                 filteredPatronMembers.length > 0 && (
                   <div>
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-10 h-10 bg-linear-to-br from-amber-600 to-yellow-600 rounded-lg flex items-center justify-center shadow-lg">
-                        <Crown className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
-                          Patron Members
-                        </h2>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          Esteemed patrons & advisors
-                        </p>
-                      </div>
+                    <div className="text-center mb-8">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Patron Member
+                      </h2>
+                      <div className="w-12 h-0.5 bg-amber-500/80 dark:bg-amber-400/80 rounded-full mx-auto mt-3" />
                     </div>
-                    <div className="space-y-4">
-                      {filteredPatronMembers.map((member) => (
-                        <MemberCard
-                          key={member.id}
-                          member={member}
-                          isManaging={true}
-                          expanded={expandedMember === member.id}
-                          onToggle={() => toggleMemberExpand(member.id)}
-                        />
-                      ))}
+
+                    <div className="space-y-6">
+                      {filteredPatronMembers.map((member) => {
+                        const expandKey = `patron-${member.id}`;
+                        return (
+                          <PatronSpotlightCard
+                            key={expandKey}
+                            member={member}
+                            expanded={expandedMember === expandKey}
+                            onToggle={() => toggleMemberExpand(expandKey)}
+                          />
+                        );
+                      })}
                     </div>
                   </div>
                 )}
 
-              {/* Donor Members Section */}
+              {/* Subtle Divider Between Patron & Donor Sections */}
+              {(selectedCategory === "all" || selectedCategory === "patron") &&
+                filteredPatronMembers.length > 0 &&
+                (selectedCategory === "all" || selectedCategory === "donor") &&
+                filteredDonorMembers.length > 0 && (
+                  <div className="max-w-5xl mx-auto my-12 border-t border-slate-200/80 dark:border-slate-800/80" />
+                )}
+
+              {/* 2. Donor Members Section — Dynamic Scalable Centered Layout */}
               {(selectedCategory === "all" || selectedCategory === "donor") &&
                 filteredDonorMembers.length > 0 && (
                   <div>
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-pink-500 rounded-lg flex items-center justify-center shadow-lg">
-                        <Heart className="w-5 h-5 text-white" />
-                      </div>
-                      <div>
-                        <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
-                          Donor Members
-                        </h2>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          Generous contributors
-                        </p>
-                      </div>
+                    <div className="text-center mb-8">
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Donor Members
+                      </h2>
+                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Generous contributors supporting our community
+                      </p>
                     </div>
-                    <div className="space-y-4">
-                      {filteredDonorMembers.map((member) => (
-                        <MemberCard
-                          key={member.id}
-                          member={member}
-                          isManaging={false}
-                          expanded={expandedMember === member.id}
-                          onToggle={() => toggleMemberExpand(member.id)}
-                        />
-                      ))}
+
+                    <div
+                      className={`mx-auto flex flex-wrap justify-center gap-6 ${
+                        filteredDonorMembers.length <= 2 ? "max-w-4xl" : "max-w-5xl"
+                      }`}
+                    >
+                      {filteredDonorMembers.map((member) => {
+                        const expandKey = `donor-${member.id}`;
+                        const cardWidthClass =
+                          filteredDonorMembers.length <= 2
+                            ? "w-full sm:w-[calc(50%-0.75rem)] max-w-[340px]"
+                            : "w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] max-w-[330px]";
+                        return (
+                          <div key={expandKey} className={cardWidthClass}>
+                            <DonorMemberCard
+                              member={member}
+                              expanded={expandedMember === expandKey}
+                              onToggle={() => toggleMemberExpand(expandKey)}
+                            />
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
             </div>
-          </div>
+          )}
 
           {/* Founding Members Section */}
           {(selectedCategory === "all" || selectedCategory === "founding") &&
             filteredFoundingMembers.length > 0 && (
-              <div className="mb-16">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 bg-linear-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Sparkles className="w-6 h-6 text-white" />
+              <div className="mb-16 pt-10 border-t border-slate-200/80 dark:border-slate-800/80">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+                      <Star className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Founding Members
+                      </h2>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        The visionaries who established Raipurian Club
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                      Founding Members
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      The visionaries who started it all
-                    </p>
-                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 tabular-nums">
+                    {filteredFoundingMembers.length} {filteredFoundingMembers.length === 1 ? "member" : "members"}
+                  </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredFoundingMembers.map((member) => (
-                    <MemberCard
-                      key={member.id}
-                      member={member}
-                      isManaging={false}
-                      expanded={expandedMember === member.id}
-                      onToggle={() => toggleMemberExpand(member.id)}
-                    />
-                  ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {filteredFoundingMembers.map((member) => {
+                    const expandKey = `founding-${member.id}`;
+                    return (
+                      <MemberCard
+                        key={expandKey}
+                        member={member}
+                        isManaging={false}
+                        expanded={expandedMember === expandKey}
+                        onToggle={() => toggleMemberExpand(expandKey)}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2033,30 +2053,38 @@ const MemberDirectory = () => {
           {/* Managing Members Section */}
           {(selectedCategory === "all" || selectedCategory === "managing") &&
             filteredManagingMembers.length > 0 && (
-              <div className="mb-16">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 bg-linear-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Trophy className="w-6 h-6 text-white" />
+              <div className="mb-16 pt-10 border-t border-slate-200/80 dark:border-slate-800/80">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/70 dark:border-amber-800/60 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
+                      <Trophy className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Managing Members
+                      </h2>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        Committee leadership driving operations forward
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                      Managing Members
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      Leadership that drives our vision forward
-                    </p>
-                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 tabular-nums">
+                    {filteredManagingMembers.length} {filteredManagingMembers.length === 1 ? "member" : "members"}
+                  </span>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {filteredManagingMembers.map((member) => (
-                    <MemberCard
-                      key={member.id}
-                      member={member}
-                      isManaging={true}
-                      expanded={expandedMember === member.id}
-                      onToggle={() => toggleMemberExpand(member.id)}
-                    />
-                  ))}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  {filteredManagingMembers.map((member) => {
+                    const expandKey = `managing-${member.id}`;
+                    return (
+                      <MemberCard
+                        key={expandKey}
+                        member={member}
+                        isManaging={true}
+                        expanded={expandedMember === expandKey}
+                        onToggle={() => toggleMemberExpand(expandKey)}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2064,30 +2092,35 @@ const MemberDirectory = () => {
           {/* Life Members Section */}
           {(selectedCategory === "all" || selectedCategory === "life") &&
             filteredLifeMembers.length > 0 && (
-              <div className="mb-16">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 bg-linear-to-br from-teal-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
-                    <Award className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                      Life Members
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      {filteredLifeMembers.length} active life members
-                    </p>
+              <div className="mb-16 pt-10 border-t border-slate-200/80 dark:border-slate-800/80">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
+                      <Award className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        Life Members
+                      </h2>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        {filteredLifeMembers.length} active life {filteredLifeMembers.length === 1 ? "member" : "members"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredLifeMembers.map((member) => (
-                    <MemberCard
-                      key={member.id}
-                      member={member}
-                      isManaging={false}
-                      expanded={expandedMember === member.id}
-                      onToggle={() => toggleMemberExpand(member.id)}
-                    />
-                  ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {filteredLifeMembers.map((member) => {
+                    const expandKey = `life-${member.id}`;
+                    return (
+                      <MemberCard
+                        key={expandKey}
+                        member={member}
+                        isManaging={false}
+                        expanded={expandedMember === expandKey}
+                        onToggle={() => toggleMemberExpand(expandKey)}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2095,30 +2128,35 @@ const MemberDirectory = () => {
           {/* General Members Section */}
           {(selectedCategory === "all" || selectedCategory === "general") &&
             filteredGeneralMembers.length > 0 && (
-              <div>
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 bg-linear-to-br from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Users className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
-                      General Members
-                    </h2>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      {filteredGeneralMembers.length} active members
-                    </p>
+              <div className="pt-10 border-t border-slate-200/80 dark:border-slate-800/80">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 shrink-0">
+                      <Users className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                        General Members
+                      </h2>
+                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                        {filteredGeneralMembers.length} active {filteredGeneralMembers.length === 1 ? "member" : "members"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredGeneralMembers.map((member) => (
-                    <MemberCard
-                      key={member.id}
-                      member={member}
-                      isManaging={false}
-                      expanded={expandedMember === member.id}
-                      onToggle={() => toggleMemberExpand(member.id)}
-                    />
-                  ))}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {filteredGeneralMembers.map((member) => {
+                    const expandKey = `general-${member.id}`;
+                    return (
+                      <MemberCard
+                        key={expandKey}
+                        member={member}
+                        isManaging={false}
+                        expanded={expandedMember === expandKey}
+                        onToggle={() => toggleMemberExpand(expandKey)}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2132,46 +2170,19 @@ const MemberDirectory = () => {
             filteredFoundingMembers.length === 0 &&
             filteredGeneralMembers.length === 0 && (
               <div className="text-center py-16">
-                <div className="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <SearchXIcon className="w-10 h-10 text-gray-400" />
+                <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  <SearchXIcon className="w-8 h-8 text-slate-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
                   No members found
                 </h3>
-                <p className="text-gray-500 dark:text-gray-400">
-                  Try adjusting your search or filter criteria
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Try adjusting your search or filter criteria.
                 </p>
               </div>
             )}
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes float-slow {
-          0%,
-          100% {
-            transform: translateY(0px) translateX(0px);
-          }
-          50% {
-            transform: translateY(-20px) translateX(10px);
-          }
-        }
-        @keyframes float-reverse {
-          0%,
-          100% {
-            transform: translateY(0px) translateX(0px);
-          }
-          50% {
-            transform: translateY(20px) translateX(-10px);
-          }
-        }
-        .animate-float-slow {
-          animation: float-slow 8s ease-in-out infinite;
-        }
-        .animate-float-reverse {
-          animation: float-reverse 10s ease-in-out infinite;
-        }
-      `}</style>
     </section>
   );
 };

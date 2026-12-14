@@ -1,14 +1,31 @@
-
 "use client";
+
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import AdminNavbar from "@/components/admin/layout/Navbar";
 import AdminSidebar from "@/components/admin/layout/Sidebar";
-import { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
+import api from "@/config/api";
 
 const AdminLayout = ({ children }) => {
+  const { isAuthenticated, isAdmin, isSuperAdmin } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Close mobile menu on window resize
+  const canFetchAdminData = isAuthenticated && (isAdmin || isSuperAdmin);
+
+  const { data: shellData } = useQuery({
+    queryKey: ["admin-dashboard", "shell"],
+    queryFn: async () => {
+      const res = await api.get("/dashboard/summary?range=month");
+      return res.data?.data || null;
+    },
+    enabled: canFetchAdminData,
+    staleTime: 30_000,
+    retry: 1,
+  });
+
+  // Close mobile menu on desktop resize
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -19,47 +36,35 @@ const AdminLayout = ({ children }) => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const toggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen);
-  };
-
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
-
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-  };
-
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
-      {/* Sidebar */}
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <AdminSidebar
         isOpen={sidebarOpen}
-        onToggle={toggleSidebar}
+        onToggle={() => setSidebarOpen((prev) => !prev)}
         isMobileOpen={mobileMenuOpen}
-        onMobileClose={closeMobileMenu}
+        onMobileClose={() => setMobileMenuOpen(false)}
+        counts={shellData?.sidebarCounts || null}
       />
 
-      {/* Mobile Overlay */}
       {mobileMenuOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/50 z-40"
-          onClick={closeMobileMenu}
+          className="lg:hidden fixed inset-0 bg-slate-950/60 z-40"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* Main Content */}
       <div
-        className={`transition-all duration-300 min-h-screen
-          ${sidebarOpen ? "lg:ml-72" : "lg:ml-20"}
-        `}
+        className={`transition-all duration-200 min-h-screen flex flex-col ${
+          sidebarOpen ? "lg:ml-64" : "lg:ml-18"
+        }`}
       >
-        {/* Navbar */}
-        <AdminNavbar onMenuClick={toggleMobileMenu} sidebarOpen={sidebarOpen} />
+        <AdminNavbar
+          onMenuClick={() => setMobileMenuOpen((prev) => !prev)}
+          notifications={shellData?.notifications || []}
+        />
 
-        {/* Page Content */}
-        <main className="p-3 sm:p-5 lg:p-6 max-w-7xl mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

@@ -26,14 +26,14 @@ const TicketPage = () => {
   const eventData = {
     id: 1,
     title: "Raipur Tech Summit 2026",
-    description: "Join the biggest tech gathering in Central India featuring workshops from industry leaders, hackathon, and networking sessions.",
+    description: "Join the premier tech gathering in Raipur, Lakshmipur featuring workshops from industry leaders, hackathon, and networking sessions.",
     date: "June 15-17, 2026",
     time: "9:00 AM - 6:00 PM",
-    location: "Raipur Convention Center, Raipur",
+    location: "Raipur Club Auditorium, Raipur, Lakshmipur",
     image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=2070&auto=format&fit=crop",
     category: "Technology",
     attendees: 450,
-    organizer: "Raipur Tech Community"
+    organizer: "Raipurian Club"
   };
 
   // Ticket types
@@ -165,6 +165,42 @@ const TicketPage = () => {
     setBookingReference('');
   };
 
+  const colorStyles = {
+    emerald: {
+      ring: 'ring-emerald-500',
+      badge: 'bg-emerald-500',
+      border: 'border-emerald-500',
+      iconBg: 'bg-emerald-100 dark:bg-emerald-900/30',
+      iconText: 'text-emerald-600 dark:text-emerald-400',
+      check: 'text-emerald-500',
+      bar: 'bg-emerald-500',
+      tint: 'bg-emerald-50 dark:bg-emerald-900/20',
+      label: 'text-emerald-600 dark:text-emerald-400',
+    },
+    blue: {
+      ring: 'ring-blue-500',
+      badge: 'bg-blue-500',
+      border: 'border-blue-500',
+      iconBg: 'bg-blue-100 dark:bg-blue-900/30',
+      iconText: 'text-blue-600 dark:text-blue-400',
+      check: 'text-blue-500',
+      bar: 'bg-blue-500',
+      tint: 'bg-blue-50 dark:bg-blue-900/20',
+      label: 'text-blue-600 dark:text-blue-400',
+    },
+    purple: {
+      ring: 'ring-purple-500',
+      badge: 'bg-purple-500',
+      border: 'border-purple-500',
+      iconBg: 'bg-purple-100 dark:bg-purple-900/30',
+      iconText: 'text-purple-600 dark:text-purple-400',
+      check: 'text-purple-500',
+      bar: 'bg-purple-500',
+      tint: 'bg-purple-50 dark:bg-purple-900/20',
+      label: 'text-purple-600 dark:text-purple-400',
+    },
+  };
+
   // Step 1: Ticket Selection
   const renderTicketSelection = () => (
     <div className="space-y-6">
@@ -178,51 +214,52 @@ const TicketPage = () => {
           const Icon = ticket.icon;
           const isSelected = selectedTicket === ticket.id;
           const discountPercent = Math.round(((ticket.originalPrice - ticket.price) / ticket.originalPrice) * 100);
+          const styles = colorStyles[ticket.color] || colorStyles.emerald;
           
           return (
             <div
               key={ticket.id}
               onClick={() => handleTicketSelect(ticket.id)}
-              className={`relative cursor-pointer rounded-2xl transition-all duration-300 transform hover:-translate-y-1 ${
+              className={`relative cursor-pointer rounded-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col ${
                 isSelected
-                  ? `ring-2 ring-${ticket.color}-500 shadow-xl scale-[1.02]`
+                  ? `ring-2 ${styles.ring} shadow-xl scale-[1.02]`
                   : 'hover:shadow-lg border border-gray-200 dark:border-gray-700'
               } bg-white dark:bg-gray-800 overflow-hidden`}
             >
               {discountPercent > 0 && (
-                <div className={`absolute top-3 right-3 bg-${ticket.color}-500 text-white text-xs font-bold px-2 py-1 rounded-full z-10`}>
+                <div className={`absolute top-3 right-3 ${styles.badge} text-white text-xs font-bold px-2 py-1 rounded-full z-10`}>
                   -{discountPercent}%
                 </div>
               )}
               
               <div className={`p-5 text-center border-b-2 ${
-                isSelected ? `border-${ticket.color}-500` : 'border-gray-100 dark:border-gray-700'
+                isSelected ? styles.border : 'border-gray-100 dark:border-gray-700'
               }`}>
-                <div className={`w-14 h-14 mx-auto rounded-full bg-${ticket.color}-100 dark:bg-${ticket.color}-900/30 flex items-center justify-center mb-3`}>
-                  <Icon className={`w-7 h-7 text-${ticket.color}-600 dark:text-${ticket.color}-400`} />
+                <div className={`w-14 h-14 mx-auto rounded-full ${styles.iconBg} flex items-center justify-center mb-3`}>
+                  <Icon className={`w-7 h-7 ${styles.iconText}`} />
                 </div>
                 <h4 className="text-xl font-bold text-gray-800 dark:text-white">{ticket.name}</h4>
                 <div className="mt-2">
-                  <span className="text-3xl font-bold text-gray-900 dark:text-white">₹{ticket.price}</span>
+                  <span className="text-3xl font-bold text-gray-900 dark:text-white">৳{ticket.price}</span>
                   {ticket.originalPrice > ticket.price && (
-                    <span className="text-sm text-gray-400 line-through ml-2">₹{ticket.originalPrice}</span>
+                    <span className="text-sm text-gray-400 line-through ml-2">৳{ticket.originalPrice}</span>
                   )}
                 </div>
                 <p className="text-xs text-gray-500 mt-1">per person</p>
                 <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">{ticket.available} tickets left</p>
               </div>
               
-              <div className="p-4 space-y-2">
+              <div className="p-4 space-y-2 flex-1">
                 {ticket.benefits.map((benefit, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                    <CheckCircle className={`w-4 h-4 text-${ticket.color}-500 flex-shrink-0`} />
+                    <CheckCircle className={`w-4 h-4 ${styles.check} shrink-0`} />
                     <span>{benefit}</span>
                   </div>
                 ))}
               </div>
               
               {isSelected && (
-                <div className={`absolute -bottom-1 left-0 right-0 h-1 bg-${ticket.color}-500`}></div>
+                <div className={`absolute bottom-0 left-0 right-0 h-1 ${styles.bar}`}></div>
               )}
             </div>
           );
@@ -252,7 +289,7 @@ const TicketPage = () => {
             </div>
             <div className="text-right">
               <p className="text-sm text-gray-500">Total Amount</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">₹{calculateTotal()}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">৳{calculateTotal()}</p>
             </div>
           </div>
         </div>
@@ -285,17 +322,17 @@ const TicketPage = () => {
         </div>
 
         {/* Selected Ticket Summary */}
-        <div className={`bg-${ticket.color}-50 dark:bg-${ticket.color}-900/20 rounded-xl p-4 flex items-center justify-between flex-wrap gap-3`}>
+        <div className={`${(colorStyles[ticket.color] || colorStyles.emerald).tint} rounded-xl p-4 flex items-center justify-between flex-wrap gap-3`}>
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full bg-${ticket.color}-100 dark:bg-${ticket.color}-900/40 flex items-center justify-center`}>
-              <Ticket className={`w-5 h-5 text-${ticket.color}-600`} />
+            <div className={`w-10 h-10 rounded-full ${(colorStyles[ticket.color] || colorStyles.emerald).iconBg} flex items-center justify-center`}>
+              <Ticket className={`w-5 h-5 ${(colorStyles[ticket.color] || colorStyles.emerald).iconText}`} />
             </div>
             <div>
               <p className="font-semibold text-gray-800 dark:text-white">{ticket.name} Pass</p>
-              <p className="text-sm text-gray-500">Quantity: {quantity}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Quantity: {quantity}</p>
             </div>
           </div>
-          <p className={`text-xl font-bold text-${ticket.color}-600`}>₹{calculateTotal()}</p>
+          <p className={`text-xl font-bold ${(colorStyles[ticket.color] || colorStyles.emerald).label}`}>৳{calculateTotal()}</p>
         </div>
 
         {/* Form Fields */}
@@ -345,7 +382,7 @@ const TicketPage = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleInputChange}
-                placeholder="+91 98765 43210"
+                placeholder="+880 17XX-XXXXXX"
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
               />
             </div>
@@ -419,12 +456,12 @@ const TicketPage = () => {
           <div className="space-y-2 pb-3 border-b border-gray-200 dark:border-gray-700">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600 dark:text-gray-400">{ticket.name} Pass × {quantity}</span>
-              <span className="text-gray-800 dark:text-white">₹{ticket.price * quantity}</span>
+              <span className="text-gray-800 dark:text-white">৳{ticket.price * quantity}</span>
             </div>
           </div>
           <div className="flex justify-between pt-3">
             <span className="font-semibold text-gray-800 dark:text-white">Total</span>
-            <span className="text-xl font-bold text-emerald-600">₹{calculateTotal()}</span>
+            <span className="text-xl font-bold text-emerald-600">৳{calculateTotal()}</span>
           </div>
         </div>
 
@@ -436,7 +473,7 @@ const TicketPage = () => {
           <div className="grid grid-cols-2 gap-3">
             {[
               { id: 'card', name: 'Credit/Debit Card', icon: CreditCard },
-              { id: 'upi', name: 'UPI / Wallet', icon: Wallet }
+              { id: 'upi', name: 'Mobile Banking / Wallet', icon: Wallet }
             ].map((method) => {
               const Icon = method.icon;
               return (
@@ -492,11 +529,11 @@ const TicketPage = () => {
         {paymentMethod === 'upi' && (
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              UPI ID / VPA
+              bKash / Nagad / Mobile Wallet Number
             </label>
             <input
               type="text"
-              placeholder="username@okhdfcbank"
+              placeholder="017XXXXXXXX"
               className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 transition"
             />
           </div>
@@ -527,7 +564,7 @@ const TicketPage = () => {
               </>
             ) : (
               <>
-                Pay ₹{calculateTotal()}
+                Pay ৳{calculateTotal()}
                 <ChevronRight className="w-5 h-5" />
               </>
             )}
@@ -561,7 +598,7 @@ const TicketPage = () => {
         </div>
 
         {/* Ticket Details */}
-        <div className={`bg-${ticket.color}-50 dark:bg-${ticket.color}-900/20 rounded-xl p-5 text-left`}>
+        <div className={`${(colorStyles[ticket.color] || colorStyles.emerald).tint} rounded-xl p-5 text-left`}>
           <h4 className="font-semibold text-gray-800 dark:text-white mb-3 flex items-center gap-2">
             <Ticket className="w-5 h-5" />
             Ticket Details
@@ -573,7 +610,7 @@ const TicketPage = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600 dark:text-gray-400">Ticket Type:</span>
-              <span className={`font-medium text-${ticket.color}-600`}>{ticket.name} Pass</span>
+              <span className={`font-medium ${(colorStyles[ticket.color] || colorStyles.emerald).label}`}>{ticket.name} Pass</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600 dark:text-gray-400">Quantity:</span>
@@ -581,7 +618,7 @@ const TicketPage = () => {
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600 dark:text-gray-400">Total Paid:</span>
-              <span className="font-bold text-emerald-600">₹{calculateTotal()}</span>
+              <span className="font-bold text-emerald-600">৳{calculateTotal()}</span>
             </div>
           </div>
         </div>
@@ -641,34 +678,37 @@ const TicketPage = () => {
         <img
           src={eventData.image}
           alt={eventData.title}
-          className="w-full h-64 object-cover"
+          className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 z-20">
-          <div className="container mx-auto px-4 h-full flex flex-col justify-center">
-            <button 
-              onClick={() => window.history.back()}
-              className="absolute top-6 left-4 sm:left-8 text-white hover:text-emerald-200 transition flex items-center gap-2"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              Back to Events
-            </button>
+        <div className="relative z-20 pt-24 pb-10 sm:pt-28 sm:pb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-5">
+            <div>
+              <button
+                type="button"
+                onClick={() => window.history.back()}
+                className="inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-emerald-200 transition cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                Back to Events
+              </button>
+            </div>
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 mb-3">
-                <Sparkles className="w-4 h-4 text-emerald-300" />
+                <Sparkles className="w-4 h-4 text-emerald-300 shrink-0" />
                 <span className="text-sm text-white">{eventData.category}</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3">{eventData.title}</h1>
-              <div className="flex flex-wrap gap-4 text-white/80">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm sm:text-base text-white/85">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-4 h-4 shrink-0" />
                   <span>{eventData.date}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
+                  <Clock className="w-4 h-4 shrink-0" />
                   <span>{eventData.time}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4" />
+                  <MapPin className="w-4 h-4 shrink-0" />
                   <span>{eventData.location}</span>
                 </div>
               </div>
@@ -681,7 +721,7 @@ const TicketPage = () => {
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         {/* Progress Steps */}
         <div className="mb-10">
-          <div className="flex items-center justify-between">
+          <div className="flex items-start justify-between">
             {[
               { step: 1, label: 'Select Ticket', icon: Ticket },
               { step: 2, label: 'Personal Details', icon: User },
@@ -694,22 +734,22 @@ const TicketPage = () => {
               
               return (
                 <React.Fragment key={item.step}>
-                  <div className="flex flex-col items-center flex-1">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                  <div className="flex flex-col items-center flex-1 min-w-0 px-1">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
                       isActive 
                         ? 'bg-gradient-to-r from-emerald-600 to-cyan-600 text-white shadow-lg' 
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-500'
+                        : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
                     } ${isCurrent ? 'ring-4 ring-emerald-300 dark:ring-emerald-700' : ''}`}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className={`text-xs mt-2 font-medium ${
-                      isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500'
+                    <span className={`text-[11px] sm:text-xs mt-2 font-medium text-center leading-tight ${
+                      isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'
                     }`}>
                       {item.label}
                     </span>
                   </div>
                   {item.step < 4 && (
-                    <div className={`flex-1 h-0.5 mx-2 rounded-full ${
+                    <div className={`flex-1 h-0.5 mt-5 mx-1 sm:mx-2 rounded-full ${
                       step > item.step ? 'bg-gradient-to-r from-emerald-600 to-cyan-600' : 'bg-gray-200 dark:bg-gray-700'
                     }`} />
                   )}

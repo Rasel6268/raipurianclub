@@ -57,7 +57,7 @@ export default function DigitalIdCardPage() {
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
               <strong className="text-slate-900 dark:text-white block mb-1">Corner Security Swoops</strong>
-              Official deep blue (#0f294a) and golden yellow (#f2a900) geometric crest patterns matching idf1.pdf specification.
+              Official emerald green and warm gold geometric crest patterns aligned with Raipurian Club identity standards.
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
               <strong className="text-slate-900 dark:text-white block mb-1">Office Signature</strong>

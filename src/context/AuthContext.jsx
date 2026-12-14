@@ -71,7 +71,7 @@ const AuthProvider = ({ children }) => {
       if (adminRoles.includes(userData.role)) {
         router.push("/dashboard");
       } else if (userData.role === "member") {
-        router.push("/profile");
+        router.push("/member/dashboard");
       }
 
       return { success: true, user: userData };
@@ -118,6 +118,8 @@ const AuthProvider = ({ children }) => {
 
   const value = {
     user,
+    setUser,
+    refreshUser: checkUser,
     loading,
     isAuthenticated, 
     isAdmin, 

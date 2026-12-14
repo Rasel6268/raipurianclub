@@ -1,398 +1,453 @@
-// app/membership/page.jsx
+// app/(member)/membership/page.jsx
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Crown,
   Star,
-  Sparkles,
-  CheckCircle,
-  XCircle,
+  Check,
+  Minus,
   ArrowRight,
   Users,
   Gift,
   Infinity,
   Medal,
-  BadgeCheck,
   ChevronDown,
-  ChevronUp,
-  HelpCircle,
+  ShieldCheck,
 } from "lucide-react";
-import HeroProp from "@/components/HeroProp";
+import SafeImage from "@/components/SafeImage";
 
-gsap.registerPlugin(ScrollTrigger);
+const APPLICATION_TIERS = [
+  {
+    id: "patron",
+    name: "Patron Member",
+    icon: Crown,
+    fee: "৳10,00,000",
+    period: "One-time contribution",
+    badge: "Patron",
+    description:
+      "The highest benefactor standing for distinguished senior Raipurians.",
+    voting: true,
+    inheritable: true,
+    noMonthlyFee: true,
+    features: [
+      { name: "Voting Rights", included: true },
+      { name: "Priority 1 Club Service", included: true },
+      { name: "50% General Discount", included: true },
+      { name: "25% Dining Discount", included: true },
+      { name: "Unlimited Guests", included: true },
+      { name: "Family Inheritance & Transferable", included: true },
+      { name: "Separate Honour Board", included: true },
+      { name: "Beverage Discount", included: false },
+    ],
+    eligibility: [
+      "Minimum age: 60+ years",
+      "Education: Post Graduation",
+      "Must be a Raipurian",
+      "Must be a Professional",
+      "Not actively involved in politics",
+    ],
+    popular: false,
+  },
+  {
+    id: "donor",
+    name: "Donor Member",
+    icon: Gift,
+    fee: "৳6,00,000",
+    period: "One-time contribution",
+    badge: "Benefactor",
+    description:
+      "For generous contributors strengthening the club’s long-term endowment.",
+    voting: true,
+    inheritable: true,
+    noMonthlyFee: true,
+    features: [
+      { name: "Voting Rights", included: true },
+      { name: "Priority 1 Club Service", included: true },
+      { name: "45% General Discount", included: true },
+      { name: "20% Dining Discount", included: true },
+      { name: "Unlimited Guests", included: true },
+      { name: "Family Inheritance", included: true },
+      { name: "Separate Honour Board", included: true },
+      { name: "Transferable Rights", included: false },
+    ],
+    eligibility: [
+      "Minimum age: 45+ years",
+      "Education: Graduate",
+      "Must be a Raipurian",
+      "Professional or well-established",
+      "Not actively involved in politics",
+    ],
+    popular: false,
+  },
+  {
+    id: "founder",
+    name: "Founder Member",
+    icon: Star,
+    fee: "৳2,00,000",
+    period: "One-time contribution",
+    badge: "Most Popular",
+    description:
+      "Charter cohort establishing Raipurian Club with full governance eligibility.",
+    voting: true,
+    inheritable: true,
+    noMonthlyFee: false,
+    features: [
+      { name: "Voting Rights & EC Eligibility", included: true },
+      { name: "Priority 1 Club Service", included: true },
+      { name: "40% General Discount", included: true },
+      { name: "20% Dining Discount", included: true },
+      { name: "Unlimited Guests", included: true },
+      { name: "Family Inheritance & Transferable", included: true },
+      { name: "Separate Honour Board", included: true },
+      { name: "Beverage Discount", included: false },
+    ],
+    eligibility: [
+      "Minimum age: 18+ years",
+      "Education: Graduate",
+      "Must be a Raipurian",
+      "Professionally established",
+      "Not actively involved in Raipur politics",
+      "Monthly subscription applicable first year",
+    ],
+    popular: true,
+  },
+  {
+    id: "life",
+    name: "Life Member",
+    icon: Infinity,
+    fee: "৳4,00,000",
+    period: "One-time contribution",
+    badge: "Lifetime",
+    description:
+      "Permanent club standing with committee eligibility and family inheritance.",
+    voting: true,
+    inheritable: true,
+    noMonthlyFee: false,
+    features: [
+      { name: "Voting Rights & EC Eligibility", included: true },
+      { name: "Priority 2 Club Service", included: true },
+      { name: "35% General Discount", included: true },
+      { name: "20% Dining Discount", included: true },
+      { name: "Up to 6 Guests", included: true },
+      { name: "Family Inheritance & Transferable", included: true },
+      { name: "Separate Honour Board", included: false },
+      { name: "Beverage Discount", included: false },
+    ],
+    eligibility: [
+      "Minimum age: 18+ years",
+      "Education: Graduate",
+      "Must be a Raipurian",
+      "Professional or well-established",
+      "Not actively involved in Raipur politics",
+      "Monthly subscription applicable first year",
+    ],
+    popular: false,
+  },
+  {
+    id: "general",
+    name: "General / Permanent Member",
+    icon: Users,
+    fee: "৳2,00,000",
+    period: "One-time contribution",
+    badge: "Standard",
+    description:
+      "Permanent community membership with dining privileges and inheritance.",
+    voting: false,
+    inheritable: true,
+    noMonthlyFee: false,
+    features: [
+      { name: "Priority 3 Club Service", included: true },
+      { name: "25% General Discount", included: true },
+      { name: "20% Dining Discount", included: true },
+      { name: "Up to 4 Guests", included: true },
+      { name: "Family Inheritance & Transferable", included: true },
+      { name: "Voting Rights", included: false },
+      { name: "Separate Honour Board", included: false },
+      { name: "Beverage Discount", included: false },
+    ],
+    eligibility: [
+      "Minimum age: 18+ years",
+      "Education: HSC",
+      "Must be a Raipurian",
+      "Well-established standing",
+      "Any political ideology accepted",
+      "Monthly subscription applicable",
+    ],
+    popular: false,
+  },
+  {
+    id: "associate",
+    name: "Associate / Use Member",
+    icon: Users,
+    fee: "৳50,000",
+    period: "One-time contribution",
+    badge: "Entry Access",
+    description:
+      "Accessible clubhouse fellowship and guest access for everyday participation.",
+    voting: false,
+    inheritable: false,
+    noMonthlyFee: false,
+    features: [
+      { name: "Priority 4 Club Service", included: true },
+      { name: "Up to 4 Guests", included: true },
+      { name: "Clubhouse & Events Access", included: true },
+      { name: "Voting Rights", included: false },
+      { name: "General & Dining Discounts", included: false },
+      { name: "Family Inheritance", included: false },
+      { name: "Transferable Rights", included: false },
+      { name: "Beverage Discount", included: false },
+    ],
+    eligibility: [
+      "Minimum age: 18+ years",
+      "Education: HSC",
+      "Location: Open to all regions",
+      "Profession: Not restricted",
+      "Monthly subscription applicable",
+    ],
+    popular: false,
+  },
+];
 
-const MembershipPlans = () => {
-  const [hoveredCard, setHoveredCard] = useState(null);
-  const [openFaqs, setOpenFaqs] = useState({});
-  const headerRef = useRef(null);
-  const cardsRef = useRef([]);
-  const faqRef = useRef(null);
+const HONORARY_TIER = {
+  id: "honorary",
+  name: "Honorary Member",
+  icon: Medal,
+  fee: "No Fee",
+  period: "By Special Appointment",
+  badge: "Distinction",
+  description:
+    "Conferred upon distinguished figures recognized for exceptional public service, scholarship, or lasting contributions to Raipur and society.",
+  voting: false,
+  inheritable: false,
+  noMonthlyFee: true,
+  features: [
+    { name: "Priority 1 Club Service", included: true },
+    { name: "Unlimited Guests", included: true },
+    { name: "10% Dining Discount", included: true },
+    { name: "No Monthly Subscription", included: true },
+    { name: "Voting Rights", included: false },
+    { name: "Inheritance / Transferable", included: false },
+  ],
+  eligibility: [
+    "Minimum age: 35+ years",
+    "Education: Post Graduation",
+    "Special executive appointment based on position, contribution, or service",
+  ],
+};
 
-  // Membership categories based on the provided data
-  const membershipCategories = [
-    {
-      id: "patron",
-      name: "Patron Member",
-      icon: Crown,
-      color: "from-amber-500 to-orange-500",
-      gradient: "from-amber-600 to-orange-600",
-      bgColor: "bg-amber-50",
-      textColor: "text-amber-700",
-      borderColor: "border-amber-200",
-      fee: "৳10,00,000",
-      period: "One-time",
-      badge: "Premium",
-      badgeColor: "bg-amber-500",
-      description:
-        "The highest level of membership for distinguished individuals.",
-      features: [
-        { name: "Voting Rights", included: true },
-        { name: "Priority 1 Service", included: true },
-        { name: "50% General Discount", included: true },
-        { name: "25% Food Discount", included: true },
-        { name: "Unlimited Guests", included: true },
-        { name: "Inheritance", included: true },
-        { name: "Transferable", included: true },
-        { name: "Separate Honour Board", included: true },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 60+ years",
-        "Education: Post Graduation",
-        "Must be a Raipurian",
-        "Must be a Professional",
-        "Not actively involved in politics",
-      ],
-      popular: false,
-    },
-    {
-      id: "donor",
-      name: "Donor Member",
-      icon: Gift,
-      color: "from-purple-500 to-pink-500",
-      gradient: "from-purple-600 to-pink-600",
-      bgColor: "bg-purple-50",
-      textColor: "text-purple-700",
-      borderColor: "border-purple-200",
-      fee: "৳6,00,000",
-      period: "One-time",
-      badge: "Elite",
-      badgeColor: "bg-purple-500",
-      description: "For generous contributors who support the club's growth.",
-      features: [
-        { name: "Voting Rights", included: true },
-        { name: "Priority 1 Service", included: true },
-        { name: "45% General Discount", included: true },
-        { name: "20% Food Discount", included: true },
-        { name: "Unlimited Guests", included: true },
-        { name: "Inheritance", included: true },
-        { name: "Transferable", included: false },
-        { name: "Separate Honour Board", included: true },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 45+ years",
-        "Education: Graduate",
-        "Must be a Raipurian",
-        "Must be a Professional/Well-established",
-        "Not actively involved in politics",
-      ],
-      popular: false,
-    },
-    {
-      id: "founder",
-      name: "Founder Member",
-      icon: Star,
-      color: "from-blue-500 to-cyan-500",
-      gradient: "from-blue-600 to-cyan-600",
-      bgColor: "bg-blue-50",
-      textColor: "text-blue-700",
-      borderColor: "border-blue-200",
-      fee: "৳2,00,000",
-      period: "One-time",
-      badge: "Founder",
-      badgeColor: "bg-blue-500",
-      description: "Founding members who helped establish the club.",
-      features: [
-        { name: "Voting Rights", included: true },
-        { name: "Priority 1 Service", included: true },
-        { name: "40% General Discount", included: true },
-        { name: "20% Food Discount", included: true },
-        { name: "Unlimited Guests", included: true },
-        { name: "Inheritance", included: true },
-        { name: "Transferable", included: true },
-        { name: "EC Eligibility", included: true },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 18+ years",
-        "Education: Graduate",
-        "Must be a Raipurian",
-        "Must be Professionally established",
-        "Not actively involved in Raipur politics",
-        "Monthly subscription applicable first year",
-      ],
-      popular: true,
-    },
-    {
-      id: "life",
-      name: "Life Member",
-      icon: Infinity,
-      color: "from-emerald-500 to-teal-500",
-      gradient: "from-emerald-600 to-teal-600",
-      bgColor: "bg-emerald-50",
-      textColor: "text-emerald-700",
-      borderColor: "border-emerald-200",
-      fee: "৳4,00,000",
-      period: "One-time",
-      badge: "Lifetime",
-      badgeColor: "bg-emerald-500",
-      description: "Lifetime access to all club benefits and privileges.",
-      features: [
-        { name: "Voting Rights", included: true },
-        { name: "Priority 2 Service", included: true },
-        { name: "35% General Discount", included: true },
-        { name: "20% Food Discount", included: true },
-        { name: "Up to 6 Guests", included: true },
-        { name: "Inheritance", included: true },
-        { name: "Transferable", included: true },
-        { name: "EC Eligibility", included: true },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 18+ years",
-        "Education: Graduate",
-        "Must be a Raipurian",
-        "Must be a Professional/Well-established",
-        "Not actively involved in Raipur politics",
-        "Monthly subscription applicable first year",
-      ],
-      popular: false,
-    },
-    {
-      id: "general",
-      name: "General/Permanent Member",
-      icon: Users,
-      color: "from-indigo-500 to-blue-500",
-      gradient: "from-indigo-600 to-blue-600",
-      bgColor: "bg-indigo-50",
-      textColor: "text-indigo-700",
-      borderColor: "border-indigo-200",
-      fee: "৳2,00,000",
-      period: "One-time",
-      badge: "Standard",
-      badgeColor: "bg-indigo-500",
-      description: "Standard membership for regular community members.",
-      features: [
-        { name: "Voting Rights", included: false },
-        { name: "Priority 3 Service", included: true },
-        { name: "25% General Discount", included: true },
-        { name: "20% Food Discount", included: true },
-        { name: "Up to 4 Guests", included: true },
-        { name: "Inheritance", included: true },
-        { name: "Transferable", included: true },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 18+ years",
-        "Education: HSC",
-        "Must be a Raipurian",
-        "Must be Well-established",
-        "Any political ideology accepted",
-        "Monthly subscription applicable",
-      ],
-      popular: false,
-    },
-    {
-      id: "associate",
-      name: "Associate/Use Member",
-      icon: Users,
-      color: "from-gray-500 to-slate-500",
-      gradient: "from-gray-600 to-slate-600",
-      bgColor: "bg-gray-50",
-      textColor: "text-gray-700",
-      borderColor: "border-gray-200",
-      fee: "৳50,000",
-      period: "One-time",
-      badge: "Basic",
-      badgeColor: "bg-gray-500",
-      description: "Affordable membership for basic access and facilities.",
-      features: [
-        { name: "Voting Rights", included: false },
-        { name: "Priority 4 Service", included: true },
-        { name: "General Discount", included: false },
-        { name: "Food Discount", included: false },
-        { name: "Up to 4 Guests", included: true },
-        { name: "Inheritance", included: false },
-        { name: "Transferable", included: false },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 18+ years",
-        "Education: HSC",
-        "Location: Not specified",
-        "Profession: Not specified",
-        "Monthly subscription applicable",
-      ],
-      popular: false,
-    },
-    {
-      id: "honorary",
-      name: "Honorary Member",
-      icon: Medal,
-      color: "from-rose-500 to-red-500",
-      gradient: "from-rose-600 to-red-600",
-      bgColor: "bg-rose-50",
-      textColor: "text-rose-700",
-      borderColor: "border-rose-200",
-      fee: "No Fee",
-      period: "Honorary",
-      badge: "Honorary",
-      badgeColor: "bg-rose-500",
-      description:
-        "Recognized individuals for their exceptional contributions.",
-      features: [
-        { name: "Voting Rights", included: false },
-        { name: "Priority 1 Service", included: true },
-        { name: "General Discount", included: false },
-        { name: "10% Food Discount", included: true },
-        { name: "Unlimited Guests", included: true },
-        { name: "Inheritance", included: false },
-        { name: "Transferable", included: false },
-        { name: "Beverage Discount", included: false },
-      ],
-      eligibility: [
-        "Minimum age: 35+ years",
-        "Education: Post Graduation",
-        "Specific appointments/posts",
-        "Based on special recognition",
-        "Position, contribution, or service",
-      ],
-      popular: false,
-    },
-  ];
+const FILTER_TABS = [
+  { id: "all", label: "All Tiers" },
+  { id: "voting", label: "Voting Rights" },
+  { id: "inheritable", label: "Family Inheritance" },
+  { id: "noMonthlyFee", label: "No Monthly Subscription" },
+];
 
-  // FAQ Data
-  const faqData = [
-    {
-      id: "faq-1",
-      question: "How do I know which membership is right for me?",
-      answer:
-        "Consider your needs, budget, and eligibility criteria. We recommend reviewing each membership tier's benefits and requirements. You can also use our comparison tool to see all benefits side by side.",
-    },
-    {
-      id: "faq-2",
-      question: "Can I upgrade my membership later?",
-      answer:
-        "Yes, you can upgrade to a higher tier membership at any time. You will need to pay the difference in fees between your current and desired membership level. Please contact our membership office for assistance.",
-    },
-    {
-      id: "faq-3",
-      question: "What payment methods are accepted?",
-      answer:
-        "We accept multiple payment methods including bKash, Nagad, Rocket, bank transfers, and credit/debit cards. For corporate memberships, we also accept company checks and wire transfers.",
-    },
-    {
-      id: "faq-4",
-      question: "Is there a refund policy for membership fees?",
-      answer:
-        "Membership fees are generally non-refundable unless otherwise decided by the Club's authorized authority. Exceptions may be made on a case-by-case basis at the discretion of the club's executive committee.",
-    },
-    {
-      id: "faq-5",
-      question: "How long does the membership application process take?",
-      answer:
-        "The standard application process takes 5-7 business days. This includes verification of documents, eligibility checks, and approval by the membership committee. We'll notify you via email once your application is processed.",
-    },
-    {
-      id: "faq-6",
-      question: "Can I bring guests to the club facilities?",
-      answer:
-        "Yes, most membership tiers allow you to bring guests. The number of guests varies by membership type - from 4 guests for Associate members to unlimited guests for Patron and Founder members. Guest policies and fees may apply.",
-    },
-    {
-      id: "faq-7",
-      question: "What are the benefits of voting rights?",
-      answer:
-        "Voting rights allow you to participate in the club's democratic processes, including electing the Executive Committee members, voting on important club decisions, and having a say in club policies and future directions.",
-    },
-    {
-      id: "faq-8",
-      question: "Is the membership transferable to family members?",
-      answer:
-        "Transferability depends on your membership tier. Patron, Founder, Life, and General memberships are transferable to family members (subject to eligibility criteria). Associate and Honorary memberships are non-transferable.",
-    },
-  ];
+const FAQ_DATA = [
+  {
+    id: "faq-1",
+    question: "How do I know which membership tier is right for me?",
+    answer:
+      "Consider your eligibility criteria, governance interest, and preferred level of privileges. Use the filter tabs above or open the side-by-side Comparison Matrix on the home page to inspect every attribute.",
+  },
+  {
+    id: "faq-2",
+    question: "Can I upgrade my membership later?",
+    answer:
+      "Yes. You may upgrade to a higher tier at any time by paying the contribution difference between your current and desired tier, subject to meeting the higher tier's eligibility criteria.",
+  },
+  {
+    id: "faq-3",
+    question: "What payment methods are accepted?",
+    answer:
+      "We accept bKash, Nagad, Rocket, bank transfers, and credit or debit cards. For corporate or institutional contributions, company checks and wire transfers are also accepted.",
+  },
+  {
+    id: "faq-4",
+    question: "Is there a refund policy for membership fees?",
+    answer:
+      "Membership contributions are generally non-refundable unless otherwise decided by the Club's authorized authority. Exceptional cases are reviewed individually by the Executive Committee.",
+  },
+  {
+    id: "faq-5",
+    question: "How long does the membership application process take?",
+    answer:
+      "Standard applications are reviewed within 5–7 business days, including document verification, eligibility review, and committee approval. You will receive email confirmation once approved.",
+  },
+  {
+    id: "faq-6",
+    question: "Can I bring guests to club facilities?",
+    answer:
+      "Yes. Guest allowances range from up to 4 guests for Associate and General members to up to 6 for Life members and unlimited guests for Patron, Donor, Founder, and Honorary members.",
+  },
+  {
+    id: "faq-7",
+    question: "What are the benefits of voting rights?",
+    answer:
+      "Voting rights let you participate in club governance—electing Executive Committee leaders, voting on major resolutions, and shaping long-term club policy.",
+  },
+  {
+    id: "faq-8",
+    question: "Is membership transferable to family members?",
+    answer:
+      "Patron, Founder, Life, and General memberships are transferable to eligible family members under club bylaws. Donor, Associate, and Honorary memberships are non-transferable.",
+  },
+];
 
-  useEffect(() => {
-    // Animate header
-    gsap.fromTo(
-      headerRef.current,
-      { opacity: 0, y: -30 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      }
-    );
+function TierCard({ tier }) {
+  const [showAllEligibility, setShowAllEligibility] = useState(false);
+  const Icon = tier.icon;
+  const visibleEligibility = showAllEligibility
+    ? tier.eligibility
+    : tier.eligibility.slice(0, 4);
 
-    // Animate cards with stagger
-    cardsRef.current.forEach((card, index) => {
-      if (card) {
-        gsap.fromTo(
-          card,
-          { opacity: 0, y: 50, scale: 0.95 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.6,
-            delay: index * 0.08,
-            scrollTrigger: {
-              trigger: card,
-              start: "top 90%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-      }
-    });
+  return (
+    <article
+      data-tier-card
+      className={`flex flex-col h-full rounded-2xl p-6 sm:p-7 transition-colors ${
+        tier.popular
+          ? "bg-white dark:bg-slate-900 border-2 border-emerald-700 dark:border-emerald-500 shadow-sm"
+          : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+      }`}
+    >
+      {/* Top Header */}
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+          <Icon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+        </div>
+        <span
+          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-[0.08em] ${
+            tier.popular
+              ? "bg-emerald-700 text-white"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
+          }`}
+        >
+          {tier.badge}
+        </span>
+      </div>
 
-    // Animate FAQ section
-    if (faqRef.current) {
-      gsap.fromTo(
-        faqRef.current,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          scrollTrigger: {
-            trigger: faqRef.current,
-            start: "top 80%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    }
+      <h3 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
+        {tier.name}
+      </h3>
+      <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed min-h-[42px]">
+        {tier.description}
+      </p>
 
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []);
+      {/* Price Block */}
+      <div className="mt-5 pt-5 pb-5 border-y border-slate-100 dark:border-slate-800">
+        <div className="flex items-baseline gap-2">
+          <span className="text-3xl font-semibold text-slate-900 dark:text-white tracking-tight tabular-nums">
+            {tier.fee}
+          </span>
+        </div>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          {tier.period}
+        </p>
+      </div>
 
-  const formatCurrency = (amount) => {
-    if (amount === "No Fee") return amount;
-    return amount;
-  };
+      {/* Key Benefits */}
+      <div className="py-5">
+        <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-3">
+          Included Privileges
+        </h4>
+        <ul className="space-y-2.5">
+          {tier.features.map((feature) => (
+            <li key={feature.name} className="flex items-start gap-2.5 text-sm">
+              {feature.included ? (
+                <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+              ) : (
+                <Minus className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" />
+              )}
+              <span
+                className={
+                  feature.included
+                    ? "text-slate-700 dark:text-slate-200"
+                    : "text-slate-400 dark:text-slate-500"
+                }
+              >
+                {feature.name}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Eligibility */}
+      <div className="pt-5 border-t border-slate-100 dark:border-slate-800 mb-6">
+        <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2.5">
+          Eligibility Criteria
+        </h4>
+        <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          {visibleEligibility.map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <span className="w-1 h-1 rounded-full bg-slate-400 dark:bg-slate-500 mt-1.5 shrink-0" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        {tier.eligibility.length > 4 && (
+          <button
+            type="button"
+            onClick={() => setShowAllEligibility((prev) => !prev)}
+            className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+          >
+            {showAllEligibility
+              ? "Show fewer conditions"
+              : `+ ${tier.eligibility.length - 4} more ${
+                  tier.eligibility.length - 4 === 1 ? "condition" : "conditions"
+                }`}
+          </button>
+        )}
+      </div>
+
+      {/* Actions pinned flush to bottom */}
+      <div className="mt-auto pt-2 flex flex-col gap-2.5">
+        <Link
+          href={`/register?tier=${tier.id}`}
+          className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium text-center transition-colors inline-flex items-center justify-center gap-2 ${
+            tier.popular
+              ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+              : "bg-slate-900 hover:bg-slate-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white"
+          }`}
+        >
+          <span>Apply Now</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+        <Link
+          href={`/?tier=${tier.id}#membership-compare`}
+          className="w-full py-2.5 px-4 rounded-lg text-xs sm:text-sm font-medium text-center border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        >
+          Compare Full Details
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+export default function MembershipPlansPage() {
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [openFaqs, setOpenFaqs] = useState({ "faq-1": true });
+
+  const allSeven = [...APPLICATION_TIERS, HONORARY_TIER];
+
+  const filterCounts = useMemo(
+    () => ({
+      all: allSeven.length,
+      voting: allSeven.filter((t) => t.voting).length,
+      inheritable: allSeven.filter((t) => t.inheritable).length,
+      noMonthlyFee: allSeven.filter((t) => t.noMonthlyFee).length,
+    }),
+    []
+  );
+
+  const visibleApplicationTiers = useMemo(() => {
+    if (activeFilter === "all") return APPLICATION_TIERS;
+    return APPLICATION_TIERS.filter((t) => t[activeFilter]);
+  }, [activeFilter]);
+
+  const showHonorary =
+    activeFilter === "all" || Boolean(HONORARY_TIER[activeFilter]);
 
   const toggleFaq = (faqId) => {
     setOpenFaqs((prev) => ({
@@ -401,280 +456,337 @@ const MembershipPlans = () => {
     }));
   };
 
+  const HonoraryIcon = HONORARY_TIER.icon;
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      {/* Background decorative elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-40 left-10 w-80 h-80 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 dark:opacity-5 animate-float-slow"></div>
-        <div className="absolute bottom-40 right-10 w-96 h-96 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 dark:opacity-5 animate-float-reverse"></div>
-      </div>
+    <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {/* Architectural Dark-to-Light Photographic Hero */}
+      <section className="relative overflow-hidden bg-slate-950 border-b border-slate-200 dark:border-slate-800/80">
+        <div className="absolute inset-0">
+          <SafeImage
+            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1800&auto=format&fit=crop"
+            alt="Raipurian Club member hospitality and dining lounge"
+            variant="hero"
+            loading="eager"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-slate-950/90 via-slate-950/65 to-slate-950/35 sm:via-slate-950/52 sm:to-slate-950/15" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-slate-950/65 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+        </div>
 
-      <div className="relative z-10">
-        {/* Hero Section */}
-        <HeroProp
-          title={"Membership Plans"}
-          heading1={"Choose Your"}
-          heading2={"Membership"}
-          content={`Explore our membership tiers and find the perfect plan that matches your needs.
-            Each category offers unique benefits and privileges.`}
-        />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {/* Membership Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {membershipCategories.map((category, index) => {
-              const Icon = category.icon;
-              const isPopular = category.popular;
-
-              return (
-                <div
-                  key={category.id}
-                  ref={(el) => (cardsRef.current[index] = el)}
-                  className={`group relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 ${isPopular ? "ring-2 ring-emerald-500 ring-offset-2" : ""
-                    }`}
-                  onMouseEnter={() => setHoveredCard(category.id)}
-                  onMouseLeave={() => setHoveredCard(null)}
-                >
-                  {/* Popular Badge */}
-                  {isPopular && (
-                    <div className="absolute top-4 right-4 z-10">
-                      <div className="bg-linear-to-r from-emerald-500 to-cyan-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shadow-lg animate-pulse">
-                        <Sparkles className="w-3 h-3" />
-                        Most Popular
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Card Header */}
-                  <div
-                    className={`p-6 bg-linear-to-r ${category.color} text-white`}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="inline-block bg-white/20 backdrop-blur-sm rounded-lg px-3 py-1 text-xs font-medium mb-2">
-                          {category.badge}
-                        </div>
-                        <h3 className="text-xl font-bold">{category.name}</h3>
-                        <p className="text-white/90 text-sm mt-1">
-                          {category.description}
-                        </p>
-                      </div>
-                      <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                        <Icon className="w-6 h-6" />
-                      </div>
-                    </div>
-
-                    {/* Price */}
-                    <div className="mt-4">
-                      <div className="flex items-end gap-1">
-                        <span className="text-3xl font-bold">
-                          {formatCurrency(category.fee)}
-                        </span>
-                        {category.period !== "Honorary" &&
-                          category.fee !== "No Fee" && (
-                            <span className="text-white/80 text-sm font-medium">
-                              {category.period}
-                            </span>
-                          )}
-                      </div>
-                      {category.fee === "No Fee" && (
-                        <span className="text-white/80 text-sm font-medium">
-                          Honorary Appointment
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="p-6">
-                    {/* Features */}
-                    <div className="mb-4">
-                      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-emerald-500" />
-                        Key Benefits
-                      </h4>
-                      <div className="space-y-2">
-                        {category.features.slice(0, 6).map((feature, idx) => (
-                          <div key={idx} className="flex items-center gap-2">
-                            {feature.included ? (
-                              <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                            ) : (
-                              <XCircle className="w-4 h-4 text-gray-300 flex-shrink-0" />
-                            )}
-                            <span
-                              className={`text-sm ${feature.included ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"}`}
-                            >
-                              {feature.name}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Eligibility */}
-                    <div className="mb-6">
-                      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-2">
-                        <BadgeCheck className="w-4 h-4 text-blue-500" />
-                        Eligibility
-                      </h4>
-                      <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
-                        {category.eligibility.slice(0, 4).map((item, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <span className="text-blue-500 mt-0.5">•</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                        {category.eligibility.length > 4 && (
-                          <li className="text-gray-400 text-xs">
-                            + {category.eligibility.length - 4} more conditions
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex flex-col gap-2">
-                      <Link
-                        href={`/membership/${category.id}`}
-                        className="w-full py-2.5 rounded-lg font-medium text-center transition-all duration-300 bg-gradient-to-r from-emerald-600 to-cyan-600 text-white hover:shadow-lg hover:scale-105 flex items-center justify-center gap-2"
-                      >
-                        View Details
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                      <Link
-                        href="/register"
-                        className="w-full py-2.5 rounded-lg font-medium text-center transition-all duration-300 border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                      >
-                        Join Now
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-32 sm:pb-16">
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-4">
+              Membership Plans
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-semibold text-white tracking-[-0.025em] leading-[1.12] mb-4 drop-shadow-xs">
+              Membership Built for Lasting Fellowship
+            </h1>
+            <p className="text-base sm:text-lg text-slate-100/90 leading-relaxed max-w-2xl">
+              Seven official membership tiers structured around contribution, eligibility, and governance—from patron and lifetime standing to associate and honorary appointments.
+            </p>
           </div>
-          {/* FAQ Section */}
-          <div ref={faqRef} className="mt-20">
-            <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/40 rounded-full px-4 py-1.5 mb-4">
-                <HelpCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                  Got Questions?
-                </span>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-0 sm:divide-x divide-white/20 mt-10 pt-7 border-t border-white/20">
+            {[
+              { value: "7", label: "Official Tiers" },
+              { value: "৳50k – ৳10L", label: "Contribution Range" },
+              { value: "5–7 Days", label: "Review Timeline" },
+              { value: "Lifetime", label: "Senior Standing" },
+            ].map((stat, idx) => (
+              <div
+                key={stat.label}
+                className={idx === 0 ? "sm:pr-6" : "sm:px-6"}
+              >
+                <div className="text-xl sm:text-2xl font-semibold text-white tracking-tight tabular-nums drop-shadow-xs">
+                  {stat.value}
+                </div>
+                <div className="text-xs text-slate-200/90 mt-1">
+                  {stat.label}
+                </div>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                Frequently Asked{" "}
-                <span className="bg-linear-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-                  Questions
-                </span>
-              </h2>
-              <p className="text-lg text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-                Find answers to common questions about our membership plans,
-                benefits, and application process.
-              </p>
-            </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="max-w-4xl mx-auto space-y-4">
-              {faqData.map((faq) => {
-                const isOpen = openFaqs[faq.id] || false;
+      {/* Filter Toolbar */}
+      <section className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div
+              role="tablist"
+              aria-label="Filter membership tiers"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {FILTER_TABS.map((tab) => {
+                const isActive = activeFilter === tab.id;
                 return (
-                  <div
-                    key={faq.id}
-                    className="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 hover:shadow-lg"
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveFilter(tab.id)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-emerald-700 text-white"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-slate-800"
+                    }`}
                   >
-                    <button
-                      onClick={() => toggleFaq(faq.id)}
-                      className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors duration-200"
+                    <span>{tab.label}</span>
+                    <span
+                      className={`text-[11px] tabular-nums ${
+                        isActive
+                          ? "text-emerald-100"
+                          : "text-slate-400 dark:text-slate-500"
+                      }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
-                          <HelpCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        </div>
-                        <span className="font-medium text-gray-900 dark:text-white">
-                          {faq.question}
-                        </span>
-                      </div>
-                      <div className="flex-shrink-0 ml-4">
-                        {isOpen ? (
-                          <ChevronUp className="w-5 h-5 text-emerald-500" />
-                        ) : (
-                          <ChevronDown className="w-5 h-5 text-gray-400" />
-                        )}
-                      </div>
-                    </button>
-
-                    <div
-                      className={`px-6 overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? "max-h-96 py-4" : "max-h-0"
-                        }`}
-                    >
-                      <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                          {faq.answer}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                      {filterCounts[tab.id]}
+                    </span>
+                  </button>
                 );
               })}
             </div>
 
-            {/* FAQ CTA */}
-            <div className="text-center mt-8">
-              <p className="text-gray-600 dark:text-gray-400 mb-4">
-                Still have questions? We're here to help!
+            <Link
+              href="/#membership-compare"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
+            >
+              <span>Side-by-Side Comparison Matrix</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Membership Tiers Section */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
+        <div className="mb-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
+            Application Tiers
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-[-0.02em]">
+            Choose Your Club Standing
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-2xl">
+            Every tier includes member directory verification, clubhouse fellowship, and event invitations. Compare governance rights, discounts, and eligibility below.
+          </p>
+        </div>
+
+        {/* 6 Application Tiers -> Exact 2x3 Symmetrical Grid (Zero Orphan Slot) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {visibleApplicationTiers.map((tier) => (
+            <TierCard key={tier.id} tier={tier} />
+          ))}
+        </div>
+
+        {/* Honorary Member — Dedicated Full-Width Appointment Spotlight (Eliminates Row 3 Orphan) */}
+        {showHonorary && (
+          <div className="mt-10">
+            <article
+              data-tier-card
+              className="rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-6 sm:p-8"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left Identity & Fee */}
+                <div className="lg:col-span-4">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0">
+                      <HonoraryIcon className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+                    </div>
+                    <span className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300">
+                      {HONORARY_TIER.badge}
+                    </span>
+                  </div>
+                  <h3 className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+                    {HONORARY_TIER.name}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                    {HONORARY_TIER.description}
+                  </p>
+                  <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800">
+                    <span className="text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+                      {HONORARY_TIER.fee}
+                    </span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 ml-2">
+                      · {HONORARY_TIER.period}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Middle Privileges & Criteria */}
+                <div className="lg:col-span-5 lg:border-x lg:border-slate-200/80 lg:dark:border-slate-800 lg:px-8 space-y-5">
+                  <div>
+                    <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-3">
+                      Key Privileges
+                    </h4>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                      {HONORARY_TIER.features.map((feat) => (
+                        <li
+                          key={feat.name}
+                          className="flex items-start gap-2 text-xs sm:text-[13px]"
+                        >
+                          {feat.included ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                          ) : (
+                            <Minus className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" />
+                          )}
+                          <span
+                            className={
+                              feat.included
+                                ? "text-slate-700 dark:text-slate-200"
+                                : "text-slate-400 dark:text-slate-500"
+                            }
+                          >
+                            {feat.name}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 mb-2">
+                      Appointment Criteria
+                    </h4>
+                    <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                      {HONORARY_TIER.eligibility.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className="w-1 h-1 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Right Actions */}
+                <div className="lg:col-span-3 flex flex-col gap-2.5">
+                  <Link
+                    href="/interest"
+                    className="w-full py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium text-center transition-colors inline-flex items-center justify-center gap-2"
+                  >
+                    <span>Inquire / Nominate</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    href={`/?tier=${HONORARY_TIER.id}#membership-compare`}
+                    className="w-full py-2.5 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium text-center transition-colors"
+                  >
+                    Compare Full Details
+                  </Link>
+                </div>
+              </div>
+            </article>
+          </div>
+        )}
+      </section>
+
+      {/* Editorial FAQ Section (Two-Column Sticky Layout) */}
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 py-16 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Sticky Left Heading */}
+            <div className="lg:col-span-4 lg:sticky lg:top-24">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-2">
+                Membership FAQ
               </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-cyan-600 text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 hover:scale-105"
-              >
-                <ArrowRight className="w-4 h-4" />
-                Contact Us
-              </Link>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-[-0.02em]">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+                Answers on eligibility, upgrades, payment channels, guest allowances, and governance rights.
+              </p>
+              <div className="mt-6 pt-6 border-t border-slate-200/80 dark:border-slate-800">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                  Need direct guidance from the Membership Secretary?
+                </p>
+                <Link
+                  href="/#contact-office"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  <span>Contact Membership Office</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Clean Hairline Accordion */}
+            <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-200/80 dark:divide-slate-800">
+              {FAQ_DATA.map((faq) => {
+                const isOpen = Boolean(openFaqs[faq.id]);
+                return (
+                  <div key={faq.id}>
+                    <button
+                      type="button"
+                      onClick={() => toggleFaq(faq.id)}
+                      aria-expanded={isOpen}
+                      className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
+                    >
+                      <span className="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-white">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-emerald-700 dark:text-emerald-400" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="px-6 pb-5 pt-0">
+                        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <style jsx>{`
-        @keyframes float-slow {
-          0%,
-          100% {
-            transform: translateY(0px) translateX(0px);
-          }
-          50% {
-            transform: translateY(-20px) translateX(10px);
-          }
-        }
-        @keyframes float-reverse {
-          0%,
-          100% {
-            transform: translateY(0px) translateX(0px);
-          }
-          50% {
-            transform: translateY(20px) translateX(-10px);
-          }
-        }
-        @keyframes pulse {
-          0%,
-          100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.8;
-          }
-        }
-        .animate-float-slow {
-          animation: float-slow 8s ease-in-out infinite;
-        }
-        .animate-float-reverse {
-          animation: float-reverse 10s ease-in-out infinite;
-        }
-        .animate-pulse {
-          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-      `}</style>
+      {/* Architectural Closing CTA Band */}
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-950">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <div className="rounded-2xl bg-[#0B1412] dark:bg-slate-900 border border-slate-800 px-6 py-10 sm:px-12 sm:py-11">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-3">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Begin Your Application
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em]">
+                  Ready to join Raipurian Club?
+                </h2>
+                <p className="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                  Complete your online membership application in minutes or review our institutional terms and governance bylaws before applying.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
+                >
+                  Apply for Membership
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/terms"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white hover:bg-white/10 text-sm font-medium transition-colors"
+                >
+                  Read Club Policy
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
-};
-
-export default MembershipPlans;
+}

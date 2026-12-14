@@ -1,790 +1,1193 @@
-// components/GalleryMasonry.js
 "use client";
-import { useState, useEffect, useRef } from "react";
+
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
 import {
   Camera,
   Calendar,
   MapPin,
   Heart,
-  ZoomIn,
+  Maximize2,
   X,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
-  Trophy,
-  TreePine,
-  PartyPopper,
   Share2,
   Download,
   Users,
+  Search,
+  LayoutGrid,
+  Grid3X3,
+  Check,
+  ArrowRight,
   Image as ImageIcon,
 } from "lucide-react";
-import HeroProp from "./HeroProp";
+import SafeImage from "./SafeImage";
 
-const GalleryMasonry = () => {
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [hoveredImage, setHoveredImage] = useState(null);
-  const [mounted, setMounted] = useState(false);
-  const [loadedImages, setLoadedImages] = useState({});
+const GALLERY_ITEMS = [
+  {
+    id: 1,
+    title: "Annual Community Meet 2026",
+    date: "March 15, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Raipurian Club Hall, Dhaka",
+    attendees: 450,
+    description:
+      "Founding, lifetime, and associate members gathered under warm evening lights to celebrate community milestones and welcome newly inducted families.",
+    image:
+      "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?q=80&w=1400&auto=format&fit=crop",
+    likes: 234,
+    photographer: "Club Media Desk",
+  },
+  {
+    id: 2,
+    title: "Altaf Master Ghat Riverfront Excursion",
+    date: "February 22, 2026",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Altaf Master Ghat, Raipur",
+    attendees: 180,
+    description:
+      "Members spent an unhurried winter afternoon overlooking the Meghna River with local refreshments and riverside conversations.",
+    image: "https://ik.imagekit.io/4j8cdjgsk/altaf_master_ghat.jpg",
+    likes: 312,
+    photographer: "Raipur Chapter Archive",
+  },
+  {
+    id: 3,
+    title: "Dalal Bazar Heritage Walk",
+    date: "February 08, 2026",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Dalal Bazar Zamindar Bari, Lakshmipur",
+    attendees: 115,
+    description:
+      "A guided architectural morning exploring the historic colonnaded courtyards and colonial brickwork of Dalal Bazar.",
+    image: "https://ik.imagekit.io/4j8cdjgsk/dalalbajar.jpeg",
+    likes: 248,
+    photographer: "Heritage Documentation Team",
+  },
+  {
+    id: 4,
+    title: "Keynote Session with Community Leaders",
+    date: "March 15, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Raipurian Club Hall, Dhaka",
+    attendees: 320,
+    description:
+      "Leadership address outlining educational scholarships, youth mentorship, and regional welfare priorities for 2026.",
+    image:
+      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1400&auto=format&fit=crop",
+    likes: 189,
+    photographer: "Club Media Desk",
+  },
+  {
+    id: 5,
+    title: "Executive Fellowship Dinner",
+    date: "March 15, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Tejgaon Member Lounge, Dhaka",
+    attendees: 140,
+    description:
+      "Seated evening dinner bringing together senior patrons, donors, and managing committee coordinators.",
+    image:
+      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1400&auto=format&fit=crop",
+    likes: 156,
+    photographer: "Club Media Desk",
+  },
+  {
+    id: 6,
+    title: "Family Table & Reunion Afternoon",
+    date: "March 04, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Raipur Club Courtyard, Dhaka",
+    attendees: 210,
+    description:
+      "Generations of Raipurian families reconnecting over tea, conversation, and candid moments.",
+    image:
+      "https://images.unsplash.com/photo-1528605105345-5344ea20e269?q=80&w=1400&auto=format&fit=crop",
+    likes: 174,
+    photographer: "Member Contributor",
+  },
+  {
+    id: 7,
+    title: "Golden Hour Along the Meghna",
+    date: "February 22, 2026",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Altaf Master Ghat, Raipur",
+    attendees: 180,
+    description:
+      "Sunset views over the calm winter river as members gathered along the wooden jetty before returning to town.",
+    image: "https://ik.imagekit.io/4j8cdjgsk/altaf%20master%20ghat.jpg",
+    likes: 267,
+    photographer: "Raipur Chapter Archive",
+  },
+  {
+    id: 8,
+    title: "Winter Picnic Lunch Gathering",
+    date: "January 30, 2026",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Raipur Upazila Grounds, Lakshmipur",
+    attendees: 290,
+    description:
+      "Shared traditional Bengali midday feast hosted for visiting members and local families.",
+    image:
+      "https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=1400&auto=format&fit=crop",
+    likes: 198,
+    photographer: "Club Media Desk",
+  },
+  {
+    id: 9,
+    title: "Youth Mentorship & Career Workshop",
+    date: "February 14, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Tejgaon Club Office, Dhaka",
+    attendees: 95,
+    description:
+      "Interactive planning session pairing university students from Raipur with industry mentors across engineering and finance.",
+    image:
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1400&auto=format&fit=crop",
+    likes: 215,
+    photographer: "Youth Wing",
+  },
+  {
+    id: 10,
+    title: "Raipur Innovation & Tech Forum",
+    date: "February 10, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Dhaka Convention Auditorium",
+    attendees: 420,
+    description:
+      "Main-stage presentations on digital transformation, remote software careers, and entrepreneurship for Raipur youth.",
+    image:
+      "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=1400&auto=format&fit=crop",
+    likes: 345,
+    photographer: "Tech Committee",
+  },
+  {
+    id: 11,
+    title: "Student Hackathon & Builder Showcase",
+    date: "February 11, 2026",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Dhaka Convention Auditorium",
+    attendees: 160,
+    description:
+      "Student teams prototyping civic and education tools during our weekend innovation challenge.",
+    image:
+      "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1400&auto=format&fit=crop",
+    likes: 278,
+    photographer: "Tech Committee",
+  },
+  {
+    id: 12,
+    title: "Winter Cultural Evening & Concert",
+    date: "January 25, 2026",
+    category: "cultural",
+    categoryLabel: "Cultural",
+    location: "Raipur Central Field, Lakshmipur",
+    attendees: 950,
+    description:
+      "An open-air night of Bengali folk music, recitation, and live acoustic performances celebrating Raipur's cultural roots.",
+    image:
+      "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=1400&auto=format&fit=crop",
+    likes: 467,
+    photographer: "Cultural Wing",
+  },
+  {
+    id: 13,
+    title: "Classical & Folk Dance Recital",
+    date: "January 25, 2026",
+    category: "cultural",
+    categoryLabel: "Cultural",
+    location: "Raipur Central Field, Lakshmipur",
+    attendees: 950,
+    description:
+      "Choreographed ensemble performance by youth artists during the annual cultural showcase.",
+    image:
+      "https://images.unsplash.com/photo-1535525153412-5a42439a210d?q=80&w=1400&auto=format&fit=crop",
+    likes: 319,
+    photographer: "Cultural Wing",
+  },
+  {
+    id: 14,
+    title: "Festive Evening & Member Portraits",
+    date: "January 25, 2026",
+    category: "cultural",
+    categoryLabel: "Cultural",
+    location: "Raipur Central Field, Lakshmipur",
+    attendees: 340,
+    description:
+      "Warm candid portraits of friends and alumni celebrating backstage before the closing ceremony.",
+    image:
+      "https://images.unsplash.com/photo-1532635241-17e820acc59f?q=80&w=1400&auto=format&fit=crop",
+    likes: 234,
+    photographer: "Member Contributor",
+  },
+  {
+    id: 15,
+    title: "Inner Courtyard of Zamindar Bari",
+    date: "February 08, 2026",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Dalal Bazar, Lakshmipur",
+    attendees: 115,
+    description:
+      "Architectural detail captured during our club's documentation walk through Lakshmipur's historic heritage estate.",
+    image: "https://ik.imagekit.io/4j8cdjgsk/dalal.jpg",
+    likes: 221,
+    photographer: "Heritage Documentation Team",
+  },
+  {
+    id: 16,
+    title: "Winter Warmth & Welfare Drive",
+    date: "December 20, 2025",
+    category: "event",
+    categoryLabel: "Event",
+    location: "Raipur Upazila, Lakshmipur",
+    attendees: 260,
+    description:
+      "Volunteers distributing winter blankets and essential supplies to underserved families across rural unions.",
+    image:
+      "https://images.unsplash.com/photo-1559027615-cd4628902d4a?q=80&w=1400&auto=format&fit=crop",
+    likes: 412,
+    photographer: "Welfare Committee",
+  },
+  {
+    id: 17,
+    title: "Traditional Pitha & Feast Table",
+    date: "December 12, 2025",
+    category: "cultural",
+    categoryLabel: "Cultural",
+    location: "Raipurian Club Hall, Dhaka",
+    attendees: 310,
+    description:
+      "Seasonal culinary showcase featuring handmade Bengali winter dishes and regional delicacies.",
+    image:
+      "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1400&auto=format&fit=crop",
+    likes: 289,
+    photographer: "Hospitality Team",
+  },
+  {
+    id: 18,
+    title: "Annual Athletics & Track Meet",
+    date: "October 20, 2025",
+    category: "sports",
+    categoryLabel: "Sports",
+    location: "Raipur Upazila Stadium, Lakshmipur",
+    attendees: 620,
+    description:
+      "Relay sprints and friendly track competitions bringing together junior and senior club athletes.",
+    image:
+      "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1400&auto=format&fit=crop",
+    likes: 378,
+    photographer: "Sports Desk",
+  },
+  {
+    id: 19,
+    title: "Raipurian Invitational Cricket Match",
+    date: "October 21, 2025",
+    category: "sports",
+    categoryLabel: "Sports",
+    location: "Raipur Upazila Stadium, Lakshmipur",
+    attendees: 540,
+    description:
+      "Morning turf match between the Founding XI and Youth XI during the autumn sports festival.",
+    image:
+      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?q=80&w=1400&auto=format&fit=crop",
+    likes: 389,
+    photographer: "Sports Desk",
+  },
+  {
+    id: 20,
+    title: "Morning Community Cycling Rally",
+    date: "October 21, 2025",
+    category: "sports",
+    categoryLabel: "Sports",
+    location: "Raipur–Lakshmipur Highway",
+    attendees: 145,
+    description:
+      "Early-morning endurance ride promoting active living and road-safety awareness among members.",
+    image:
+      "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1400&auto=format&fit=crop",
+    likes: 267,
+    photographer: "Sports Desk",
+  },
+  {
+    id: 21,
+    title: "Quiet Riverbanks of Raipur",
+    date: "September 18, 2025",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Meghna Riverfront, Raipur",
+    attendees: 90,
+    description:
+      "Late-monsoon river excursion capturing calm open skies and working boats along the Meghna basin.",
+    image: "https://ik.imagekit.io/4j8cdjgsk/altaf%20master.jpeg",
+    likes: 254,
+    photographer: "Raipur Chapter Archive",
+  },
+  {
+    id: 22,
+    title: "Green Canopy Nature Walk",
+    date: "September 12, 2025",
+    category: "picnic",
+    categoryLabel: "Picnic",
+    location: "Rural Raipur Groves, Lakshmipur",
+    attendees: 130,
+    description:
+      "Guided early-morning walking trail beneath shaded village trees and rural orchards.",
+    image:
+      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=1400&auto=format&fit=crop",
+    likes: 198,
+    photographer: "Nature Club",
+  },
+  {
+    id: 23,
+    title: "Year-End Evening & Sparkler Toast",
+    date: "December 31, 2025",
+    category: "cultural",
+    categoryLabel: "Cultural",
+    location: "Raipurian Club Terrace, Dhaka",
+    attendees: 410,
+    description:
+      "Members welcoming 2026 together with evening lights, reflections, and fellowship.",
+    image:
+      "https://images.unsplash.com/photo-1467810563316-b5476525c0f9?q=80&w=1400&auto=format&fit=crop",
+    likes: 492,
+    photographer: "Club Media Desk",
+  },
+  {
+    id: 24,
+    title: "Closing Gala Celebration",
+    date: "December 31, 2025",
+    category: "cultural",
+    categoryLabel: "Cultural",
+    location: "Raipurian Club Terrace, Dhaka",
+    attendees: 410,
+    description:
+      "Finale moments from the annual year-end celebration closing out an unforgettable club year.",
+    image:
+      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1400&auto=format&fit=crop",
+    likes: 438,
+    photographer: "Club Media Desk",
+  },
+];
+
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "event", label: "Events" },
+  { id: "picnic", label: "Picnics" },
+  { id: "cultural", label: "Cultural" },
+  { id: "sports", label: "Sports" },
+];
+
+function PhotoLightbox({
+  items,
+  activeId,
+  onSelectId,
+  onClose,
+  likedIds,
+  onToggleLike,
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const currentIndex = items.findIndex((img) => img.id === activeId);
+  const current = items[currentIndex] || items[0];
+
+  const goPrev = useCallback(() => {
+    if (!items.length) return;
+    const prevIdx = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+    onSelectId(items[prevIdx].id);
+  }, [currentIndex, items, onSelectId]);
+
+  const goNext = useCallback(() => {
+    if (!items.length) return;
+    const nextIdx = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
+    onSelectId(items[nextIdx].id);
+  }, [currentIndex, items, onSelectId]);
 
   useEffect(() => {
-    setMounted(true);
-
-    // Intersection Observer for scroll animations
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("animate-fade-in-up");
-            entry.target.style.opacity = "1";
-            entry.target.style.transform = "translateY(0)";
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-    );
-
-    const galleryItems = document.querySelectorAll(".masonry-item");
-    galleryItems.forEach((item) => {
-      item.style.opacity = "0";
-      item.style.transform = "translateY(30px)";
-      item.style.transition = "all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1)";
-      observer.observe(item);
-    });
-
-    return () => {
-      galleryItems.forEach((item) => observer.unobserve(item));
-    };
-  }, [activeFilter]);
-
-  // Gallery Data with different size variants - all using same gap spacing
-  const galleryData = [
-    // EXTRA LARGE / BANNER SIZE (spans 2 columns)
-    {
-      id: 1,
-      title: "Annual Community Meet 2026",
-      date: "March 15, 2026",
-      category: "event",
-      type: "Annual Meet",
-      location: "Raipur Convention Center",
-      attendees: 450,
-      description: "Grand annual gathering celebrating community achievements",
-      image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?q=80&w=2069&auto=format&fit=crop",
-      size: "banner",
-      span: "md:col-span-2",
-      height: "h-80 md:h-96",
-      likes: 234,
-      photographer: "Raj Photography",
-    },
-    
-    // LARGE SIZE (taller image)
-    {
-      id: 2,
-      title: "Keynote Session with Industry Leaders",
-      date: "March 15, 2026",
-      category: "event",
-      type: "Conference",
-      location: "Raipur Convention Center",
-      image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=2070&auto=format&fit=crop",
-      size: "large",
-      span: "",
-      height: "h-96",
-      likes: 189,
-    },
-    
-    // MEDIUM SIZE
-    {
-      id: 3,
-      title: "Networking Dinner",
-      date: "March 15, 2026",
-      category: "event",
-      type: "Social",
-      location: "Grand Hotel Raipur",
-      image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-64",
-      likes: 156,
-    },
-    
-    // SMALL SIZE
-    {
-      id: 4,
-      title: "Candid Moments",
-      date: "March 15, 2026",
-      category: "event",
-      type: "Candid",
-      location: "Raipur Convention Center",
-      image: "https://images.unsplash.com/photo-1528605105345-5344ea20e269?q=80&w=2070&auto=format&fit=crop",
-      size: "small",
-      span: "",
-      height: "h-56",
-      likes: 98,
-    },
-
-    // BANNER - Summer Picnic
-    {
-      id: 5,
-      title: "Annual Summer Picnic - Fun & Frolic",
-      date: "April 20, 2026",
-      category: "picnic",
-      type: "Picnic",
-      location: "Nandan Van Zoo & Safari",
-      attendees: 320,
-      description: "Fun-filled day with games, food, and laughter",
-      image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=2070&auto=format&fit=crop",
-      size: "banner",
-      span: "md:col-span-2",
-      height: "h-72 md:h-80",
-      likes: 312,
-    },
-    
-    {
-      id: 6,
-      title: "Team Building Games",
-      date: "April 20, 2026",
-      category: "picnic",
-      type: "Activities",
-      location: "Nandan Van",
-      image: "https://images.unsplash.com/photo-1551634979-2b11f8c946fe?q=80&w=2070&auto=format&fit=crop",
-      size: "large",
-      span: "",
-      height: "h-80",
-      likes: 267,
-    },
-    
-    {
-      id: 7,
-      title: "Picnic Lunch Together",
-      date: "April 20, 2026",
-      category: "picnic",
-      type: "Food",
-      location: "Nandan Van",
-      image: "https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-64",
-      likes: 198,
-    },
-    
-    {
-      id: 8,
-      title: "Group Photo Session",
-      date: "April 20, 2026",
-      category: "picnic",
-      type: "Group Photo",
-      location: "Nandan Van",
-      image: "https://images.unsplash.com/photo-1528605105345-5344ea20e269?q=80&w=2070&auto=format&fit=crop",
-      size: "small",
-      span: "",
-      height: "h-52",
-      likes: 234,
-    },
-
-    // LARGE - Tech Summit
-    {
-      id: 9,
-      title: "Raipur Tech Summit 2026",
-      date: "February 10, 2026",
-      category: "event",
-      type: "Tech Event",
-      location: "Science College Auditorium",
-      attendees: 600,
-      image: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=2012&auto=format&fit=crop",
-      size: "large",
-      span: "",
-      height: "h-96",
-      likes: 445,
-    },
-    
-    {
-      id: 10,
-      title: "Hackathon Winners",
-      date: "February 11, 2026",
-      category: "event",
-      type: "Competition",
-      location: "Science College",
-      image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-64",
-      likes: 278,
-    },
-
-    // BANNER - Cultural Fest
-    {
-      id: 11,
-      title: "Cultural Fest 2026 - Celebrating Diversity",
-      date: "January 25, 2026",
-      category: "event",
-      type: "Cultural",
-      location: "Marine Drive Ground",
-      attendees: 1200,
-      description: "Celebrating diversity through music and dance",
-      image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=2070&auto=format&fit=crop",
-      size: "banner",
-      span: "md:col-span-2",
-      height: "h-80 md:h-96",
-      likes: 567,
-    },
-    
-    {
-      id: 12,
-      title: "Folk Dance Performance",
-      date: "January 25, 2026",
-      category: "event",
-      type: "Performance",
-      location: "Marine Drive Ground",
-      image: "https://images.unsplash.com/photo-1535525153412-5a42439a210d?q=80&w=2070&auto=format&fit=crop",
-      size: "large",
-      span: "",
-      height: "h-80",
-      likes: 389,
-    },
-    
-    {
-      id: 13,
-      title: "Traditional Attire Showcase",
-      date: "January 25, 2026",
-      category: "event",
-      type: "Fashion",
-      location: "Marine Drive Ground",
-      image: "https://images.unsplash.com/photo-1532635241-17e820acc59f?q=80&w=2070&auto=format&fit=crop",
-      size: "small",
-      span: "",
-      height: "h-56",
-      likes: 234,
-    },
-
-    // MEDIUM - Water Park
-    {
-      id: 14,
-      title: "Weekend Getaway at MM Fun City",
-      date: "December 15, 2025",
-      category: "picnic",
-      type: "Amusement",
-      location: "MM Fun City, Raipur",
-      attendees: 280,
-      image: "https://images.unsplash.com/photo-1513267048331-5610a5b6bbd9?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-72",
-      likes: 234,
-    },
-    
-    {
-      id: 15,
-      title: "Water Park Fun",
-      date: "December 15, 2025",
-      category: "picnic",
-      type: "Water Activities",
-      location: "MM Fun City",
-      image: "https://images.unsplash.com/photo-1525385133512-2f3bdd039054?q=80&w=2070&auto=format&fit=crop",
-      size: "banner",
-      span: "md:col-span-2",
-      height: "h-72",
-      likes: 298,
-    },
-
-    // LARGE - Diwali Celebration
-    {
-      id: 16,
-      title: "Diwali Milan 2025",
-      date: "November 5, 2025",
-      category: "event",
-      type: "Festival",
-      location: "Community Hall",
-      attendees: 350,
-      image: "https://images.unsplash.com/photo-1525942594751-6acc56b4408f?q=80&w=2070&auto=format&fit=crop",
-      size: "large",
-      span: "",
-      height: "h-96",
-      likes: 423,
-    },
-    
-    {
-      id: 17,
-      title: "Lamp Lighting Ceremony",
-      date: "November 5, 2025",
-      category: "event",
-      type: "Ritual",
-      location: "Community Hall",
-      image: "https://images.unsplash.com/photo-1581235725076-5a2b6f6a6a3c?q=80&w=2070&auto=format&fit=crop",
-      size: "small",
-      span: "",
-      height: "h-52",
-      likes: 345,
-    },
-
-    // BANNER - Sports Day
-    {
-      id: 18,
-      title: "Annual Sports Championship 2025",
-      date: "October 20, 2025",
-      category: "event",
-      type: "Sports",
-      location: "International Stadium",
-      attendees: 800,
-      image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=2070&auto=format&fit=crop",
-      size: "banner",
-      span: "md:col-span-2",
-      height: "h-80",
-      likes: 512,
-    },
-    
-    {
-      id: 19,
-      title: "Cricket Match Highlights",
-      date: "October 21, 2025",
-      category: "event",
-      type: "Sports",
-      location: "International Stadium",
-      image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-64",
-      likes: 389,
-    },
-    
-    {
-      id: 20,
-      title: "Victory Celebration",
-      date: "October 21, 2025",
-      category: "event",
-      type: "Sports",
-      location: "International Stadium",
-      image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=2070&auto=format&fit=crop",
-      size: "small",
-      span: "",
-      height: "h-56",
-      likes: 267,
-    },
-
-    // Nature Picnic - Large
-    {
-      id: 21,
-      title: "Nature Walk & Picnic",
-      date: "September 12, 2025",
-      category: "picnic",
-      type: "Nature",
-      location: "Purkhouti Muktangan",
-      attendees: 180,
-      image: "https://images.unsplash.com/photo-1506976785307-8732e854ad03?q=80&w=2070&auto=format&fit=crop",
-      size: "large",
-      span: "",
-      height: "h-96",
-      likes: 267,
-    },
-    
-    {
-      id: 22,
-      title: "Forest Trail Adventure",
-      date: "September 12, 2025",
-      category: "picnic",
-      type: "Nature",
-      location: "Purkhouti Muktangan",
-      image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-72",
-      likes: 198,
-    },
-
-    // New Year Celebration - Banner
-    {
-      id: 23,
-      title: "New Year's Eve Party 2026",
-      date: "December 31, 2025",
-      category: "event",
-      type: "Celebration",
-      location: "Raipur Club",
-      attendees: 500,
-      image: "https://images.unsplash.com/photo-1467810563316-b5476525c0f9?q=80&w=2069&auto=format&fit=crop",
-      size: "banner",
-      span: "md:col-span-2",
-      height: "h-80 md:h-96",
-      likes: 678,
-    },
-    
-    {
-      id: 24,
-      title: "Fireworks Display",
-      date: "December 31, 2025",
-      category: "event",
-      type: "Celebration",
-      location: "Raipur Club",
-      image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=2070&auto=format&fit=crop",
-      size: "medium",
-      span: "",
-      height: "h-64",
-      likes: 543,
-    },
-  ];
-
-  const filters = [
-    { id: "all", label: "All Moments", icon: Camera },
-    { id: "event", label: "Events", icon: Trophy },
-    { id: "picnic", label: "Picnics", icon: TreePine },
-  ];
-
-  const categoryIcons = {
-    event: <Trophy className="w-4 h-4" />,
-    picnic: <TreePine className="w-4 h-4" />,
-  };
-
-  const filteredData = galleryData.filter(
-    (item) => activeFilter === "all" || item.category === activeFilter
-  );
-
-  const openLightbox = (image) => {
-    setSelectedImage(image);
     document.body.style.overflow = "hidden";
-  };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "unset";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose, goPrev, goNext]);
 
-  const closeLightbox = () => {
-    setSelectedImage(null);
-    document.body.style.overflow = "auto";
-  };
+  useEffect(() => {
+    setCopied(false);
+  }, [activeId]);
 
-  const navigateLightbox = (direction) => {
-    const currentIndex = filteredData.findIndex((img) => img.id === selectedImage.id);
-    const newIndex = currentIndex + direction;
-    if (newIndex >= 0 && newIndex < filteredData.length) {
-      setSelectedImage(filteredData[newIndex]);
+  if (!current) return null;
+
+  const isLiked = likedIds.has(current.id);
+  const displayLikes = current.likes + (isLiked ? 1 : 0);
+
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}/gallery#moment-${current.id}`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (!selectedImage) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") navigateLightbox(-1);
-      if (e.key === "ArrowRight") navigateLightbox(1);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedImage, filteredData]);
-
-  const handleImageLoad = (id) => {
-    setLoadedImages((prev) => ({ ...prev, [id]: true }));
-  };
-
-  if (!mounted) return null;
-
   return (
-    <>
-      <section className="relative py-16 min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 overflow-hidden">
-        {/* Animated Background */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-emerald-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 dark:opacity-10 animate-float-slow"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-cyan-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 dark:opacity-10 animate-float-reverse"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-teal-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-pulse-slow"></div>
-          <div className="absolute top-[15%] left-[8%] w-2 h-2 bg-emerald-400 rounded-full animate-ping-slow"></div>
-          <div className="absolute top-[40%] right-[12%] w-3 h-3 bg-cyan-400 rounded-full animate-bounce-slow"></div>
-          <div className="absolute bottom-[25%] left-[20%] w-2 h-2 bg-teal-400 rounded-full animate-pulse-slow"></div>
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xs flex flex-col justify-between p-4 sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={current.title}
+      onClick={onClose}
+    >
+      {/* Top Exhibition Bar */}
+      <div
+        className="max-w-6xl w-full mx-auto flex items-center justify-between gap-4 pb-3 border-b border-white/10"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3 text-xs text-slate-300">
+          <span className="font-mono tabular-nums text-white">
+            {String(currentIndex + 1).padStart(2, "0")} /{" "}
+            {String(items.length).padStart(2, "0")}
+          </span>
+          <span className="text-slate-600">·</span>
+          <span className="uppercase tracking-[0.14em] text-emerald-300 font-semibold">
+            {current.categoryLabel}
+          </span>
         </div>
 
-        <div className="relative  px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-900/40 backdrop-blur-sm rounded-full px-4 py-1.5 mb-4 animate-fade-down">
-              <Camera className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
-                Our Visual Journey
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onToggleLike(current.id)}
+            aria-label={isLiked ? "Remove appreciation" : "Appreciate photo"}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              isLiked
+                ? "bg-emerald-600/20 border-emerald-500/40 text-emerald-300"
+                : "bg-white/[0.06] border-white/10 text-slate-200 hover:bg-white/[0.12]"
+            }`}
+          >
+            <Heart
+              className={`w-3.5 h-3.5 ${
+                isLiked ? "fill-emerald-400 text-emerald-400" : ""
+              }`}
+            />
+            <span className="tabular-nums">{displayLikes}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.06] border border-white/10 text-slate-200 hover:bg-white/[0.12] transition-colors"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-300" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Share</span>
+              </>
+            )}
+          </button>
+
+          <a
+            href={current.image}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.06] border border-white/10 text-slate-200 hover:bg-white/[0.12] transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Original</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close lightbox"
+            className="w-8 h-8 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-white flex items-center justify-center transition-colors ml-1"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Image Stage */}
+      <div
+        className="relative flex-1 flex items-center justify-center my-4 min-h-0 max-w-6xl w-full mx-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous photograph"
+            className="absolute left-0 sm:left-2 z-10 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-white flex items-center justify-center transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+        )}
+
+        <div className="max-h-full max-w-full px-12 sm:px-16 flex items-center justify-center">
+          <SafeImage
+            src={current.image}
+            alt={current.title}
+            variant="media"
+            fallbackGradient="from-slate-800 to-slate-900"
+            fallbackTitle={current.title}
+            fallbackSubtitle={current.date}
+            className="max-h-[62vh] max-w-full w-auto object-contain rounded-lg border border-white/10"
+          />
+        </div>
+
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next photograph"
+            className="absolute right-0 sm:right-2 z-10 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-white flex items-center justify-center transition-colors"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Bottom Caption & Metadata Strip */}
+      <div
+        className="max-w-6xl w-full mx-auto pt-4 border-t border-white/10"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <h2 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
+              {current.title}
+            </h2>
+            {current.description && (
+              <p className="text-sm text-slate-300 mt-1 leading-relaxed">
+                {current.description}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400 shrink-0">
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+              {current.date}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+              {current.location}
+            </span>
+            {current.attendees && (
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <Users className="w-3.5 h-3.5 text-emerald-400" />
+                {current.attendees} attendees
               </span>
-            </div>
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4">
-              Event & Picnic{" "}
-              <span className="relative inline-block">
-                <span className="relative z-10 bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-                  Gallery
-                </span>
-                <svg
-                  className="absolute -bottom-2 left-0 w-full h-3 text-emerald-400/40"
-                  viewBox="0 0 100 8"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M0 4 L100 4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    fill="none"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Camera className="w-3.5 h-3.5 text-emerald-400" />
+              {current.photographer}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function GalleryPage() {
+  const [activeFilter, setActiveFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState("editorial"); // "editorial" | "compact"
+  const [selectedId, setSelectedId] = useState(null);
+  const [likedIds, setLikedIds] = useState(() => new Set());
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: GALLERY_ITEMS.length };
+    for (const item of GALLERY_ITEMS) {
+      counts[item.category] = (counts[item.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return GALLERY_ITEMS.filter((item) => {
+      const matchesCat =
+        activeFilter === "all" || item.category === activeFilter;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.location.toLowerCase().includes(q) ||
+        item.date.toLowerCase().includes(q) ||
+        item.categoryLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [activeFilter, searchQuery]);
+
+  const toggleLike = (id, e) => {
+    if (e) e.stopPropagation();
+    setLikedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const showFeaturedLayout =
+    viewMode === "editorial" &&
+    activeFilter === "all" &&
+    searchQuery.trim() === "" &&
+    filteredItems.length >= 4;
+
+  const featuredLead = showFeaturedLayout ? filteredItems[0] : null;
+  const secondaryPair = showFeaturedLayout ? filteredItems.slice(1, 3) : [];
+  const gridItems = showFeaturedLayout ? filteredItems.slice(3) : filteredItems;
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {/* Architectural Dark-to-Light Photographic Hero (matches /amenities & /beauty) */}
+      <section className="relative overflow-hidden bg-slate-950 border-b border-slate-200 dark:border-slate-800/80">
+        <div className="absolute inset-0">
+          <SafeImage
+            src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=1800&auto=format&fit=crop"
+            alt="Raipurian Club annual community gathering"
+            variant="hero"
+            loading="eager"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-slate-950/88 via-slate-950/60 to-slate-950/35 sm:via-slate-950/48 sm:to-slate-950/15" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-slate-950/65 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-slate-950/75 via-slate-950/30 to-transparent" />
+        </div>
+
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-32 sm:pb-16">
+          <div className="max-w-3xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-4">
+              Visual Archive
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-semibold text-white tracking-[-0.025em] leading-[1.12] mb-4 drop-shadow-xs">
+              Club Moments &amp; Gatherings
             </h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              A beautiful mosaic of memories — from grand celebrations to candid moments
+            <p className="text-base sm:text-lg text-slate-100/90 leading-relaxed max-w-2xl">
+              Photographs from annual community meets, Meghna riverfront excursions, cultural evenings, and member fellowships across Raipur and Dhaka.
             </p>
           </div>
 
-          {/* Stats */}
-          <div className="max-w-4xl mx-auto mb-10">
-            <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-2xl p-4 border border-gray-200 dark:border-gray-700">
-              <div className="flex flex-wrap justify-around gap-4">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{galleryData.length}+</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Moments</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-0 sm:divide-x divide-white/20 mt-10 pt-7 border-t border-white/20">
+            {[
+              { value: `${GALLERY_ITEMS.length}`, label: "Curated Photographs" },
+              { value: "4", label: "Archive Collections" },
+              { value: "2025–2026", label: "Chronicle Span" },
+              { value: "Raipur & Dhaka", label: "Featured Venues" },
+            ].map((stat, idx) => (
+              <div
+                key={stat.label}
+                className={idx === 0 ? "sm:pr-6" : "sm:px-6"}
+              >
+                <div className="text-xl sm:text-2xl font-semibold text-white tracking-tight tabular-nums drop-shadow-xs">
+                  {stat.value}
                 </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">20+</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Events & Picnics</div>
+                <div className="text-xs text-slate-200/90 mt-1">
+                  {stat.label}
                 </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">2,500+</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Memories Shared</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">2024-2026</div>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">Journey Timeline</div>
-                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Curated Archive Toolbar */}
+      <section className="border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {/* Filter Tabs */}
+            <div
+              role="tablist"
+              aria-label="Filter photographs by collection"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {FILTERS.map((filter) => {
+                const isActive = activeFilter === filter.id;
+                const count = categoryCounts[filter.id] || 0;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveFilter(filter.id)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                      isActive
+                        ? "bg-emerald-700 text-white"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200/80 dark:border-slate-800"
+                    }`}
+                  >
+                    <span>{filter.label}</span>
+                    <span
+                      className={`text-[11px] tabular-nums ${
+                        isActive
+                          ? "text-emerald-100"
+                          : "text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Search & View Switcher */}
+            <div className="flex items-center gap-2.5">
+              <div className="relative flex-1 sm:w-64 lg:w-72">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search title, venue, or date..."
+                  aria-label="Search gallery photographs"
+                  className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-500 transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div
+                className="inline-flex items-center p-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0"
+                role="group"
+                aria-label="Gallery layout view"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode("editorial")}
+                  aria-pressed={viewMode === "editorial"}
+                  aria-label="Editorial view"
+                  title="Editorial Grid"
+                  className={`p-1.5 rounded-md transition-colors ${
+                    viewMode === "editorial"
+                      ? "bg-slate-900 dark:bg-slate-700 text-white"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("compact")}
+                  aria-pressed={viewMode === "compact"}
+                  aria-label="Contact sheet view"
+                  title="Contact Sheet"
+                  className={`p-1.5 rounded-md transition-colors ${
+                    viewMode === "compact"
+                      ? "bg-slate-900 dark:bg-slate-700 text-white"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  <Grid3X3 className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Filters */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {filters.map((filter) => (
+      {/* Main Gallery Exhibition Canvas */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        {filteredItems.length === 0 ? (
+          <div className="text-center py-20 px-6 rounded-2xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800">
+            <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto mb-4">
+              <ImageIcon className="w-5 h-5 text-slate-400" />
+            </div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              No matching photographs
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+              Try a different venue, month, or reset the collection filter to view all {GALLERY_ITEMS.length} moments.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveFilter("all");
+                setSearchQuery("");
+              }}
+              className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium transition-colors"
+            >
+              Reset Archive Filters
+            </button>
+          </div>
+        ) : viewMode === "compact" ? (
+          /* Contact Sheet Mode: crisp 4-column photo-first grid (24 / 4 = 6 even rows) */
+          <div
+            data-gallery-grid="compact"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"
+          >
+            {filteredItems.map((item, idx) => (
               <button
-                key={filter.id}
-                onClick={() => setActiveFilter(filter.id)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 transform hover:scale-105 ${
-                  activeFilter === filter.id
-                    ? "bg-gradient-to-r from-emerald-600 to-cyan-600 text-white shadow-lg"
-                    : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
-                }`}
+                key={item.id}
+                type="button"
+                data-gallery-item
+                onClick={() => setSelectedId(item.id)}
+                className="group relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
               >
-                <filter.icon className="w-4 h-4" />
-                {filter.label}
+                <SafeImage
+                  src={item.image}
+                  alt={item.title}
+                  variant="media"
+                  loading={idx < 8 ? "eager" : "lazy"}
+                  fallbackGradient="from-slate-800 to-slate-900"
+                  fallbackTitle={item.title}
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-3 bg-slate-950/75 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <p className="text-xs font-medium text-white line-clamp-1">
+                    {item.title}
+                  </p>
+                  <p className="text-[11px] text-slate-300 mt-0.5 line-clamp-1">
+                    {item.date} · {item.location}
+                  </p>
+                </div>
               </button>
             ))}
           </div>
-
-          {/* Masonry Grid Layout - Consistent gap with gap-5 */}
-          <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5 space-y-5">
-            {filteredData.map((item, index) => (
-              <div
-                key={item.id}
-                className={`masonry-item group cursor-pointer break-inside-avoid ${item.span}`}
-                style={{ animationDelay: `${index * 0.03}s` }}
-                onClick={() => openLightbox(item)}
-                onMouseEnter={() => setHoveredImage(item.id)}
-                onMouseLeave={() => setHoveredImage(null)}
+        ) : (
+          /* Editorial Exhibition View: Lead Story (1) + Duo Highlights (2) + Balanced 3-Column Plates (21) */
+          <div data-gallery-grid="editorial" className="space-y-12">
+            {/* Row 0: Featured Lead Story Plate */}
+            {featuredLead && (
+              <article
+                data-gallery-item
+                onClick={() => setSelectedId(featuredLead.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedId(featuredLead.id);
+                  }
+                }}
+                className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors cursor-pointer"
               >
-                <div className={`relative rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 bg-white dark:bg-gray-800 w-full ${item.height}`}>
-                  {/* Image */}
-                  <div className="relative w-full h-full">
-                    {!loadedImages[item.id] && (
-                      <div className="absolute inset-0 bg-gray-200 dark:bg-gray-700 animate-pulse flex items-center justify-center">
-                        <ImageIcon className="w-8 h-8 text-gray-400" />
-                      </div>
-                    )}
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
-                        loadedImages[item.id] ? "opacity-100" : "opacity-0"
-                      }`}
-                      onLoad={() => handleImageLoad(item.id)}
-                    />
-                    
-                    {/* Overlay on Hover */}
-                    <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent transition-opacity duration-300 ${
-                      hoveredImage === item.id ? "opacity-100" : "opacity-0"
-                    }`}>
-                      <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                        <h3 className="font-bold text-lg mb-1 line-clamp-1">{item.title}</h3>
-                        <div className="flex items-center gap-3 text-xs text-white/80 mb-2 flex-wrap">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
-                            <span>{item.date}</span>
-                          </div>
-                          {item.location && (
-                            <div className="flex items-center gap-1">
-                              <MapPin className="w-3 h-3" />
-                              <span className="truncate">{item.location.split(",")[0]}</span>
-                            </div>
-                          )}
-                        </div>
-                        <button className="w-full flex items-center justify-center gap-2 bg-white/20 backdrop-blur-md rounded-lg py-2 font-medium hover:bg-white/30 transition-all duration-300">
-                          <ZoomIn className="w-4 h-4" />
-                          View Details
-                        </button>
-                      </div>
-                    </div>
+                <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[360px] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <SafeImage
+                    src={featuredLead.image}
+                    alt={featuredLead.title}
+                    variant="media"
+                    loading="eager"
+                    fallbackGradient="from-slate-800 to-slate-900"
+                    fallbackTitle={featuredLead.title}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+                  <span className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-950/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Maximize2 className="w-4 h-4" />
+                  </span>
+                </div>
 
-                    {/* Badges */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full">
-                      {categoryIcons[item.category]}
-                      <span className="capitalize">{item.category}</span>
-                    </div>
-                    
-                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full">
-                      <Heart className="w-3 h-3 text-red-400 fill-red-400" />
-                      <span>{item.likes}</span>
-                    </div>
+                <div className="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-700 dark:text-emerald-400 mb-3">
+                      Featured Moment · {featuredLead.date}
+                    </p>
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-[-0.02em] group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                      {featuredLead.title}
+                    </h2>
+                    <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed mt-3">
+                      {featuredLead.description}
+                    </p>
+
+                    <dl className="grid grid-cols-2 gap-4 mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+                      <div>
+                        <dt className="text-slate-400 dark:text-slate-500 uppercase tracking-[0.08em] text-[10px] font-semibold">
+                          Venue
+                        </dt>
+                        <dd className="text-slate-800 dark:text-slate-200 font-medium mt-0.5">
+                          {featuredLead.location}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-slate-400 dark:text-slate-500 uppercase tracking-[0.08em] text-[10px] font-semibold">
+                          Attendance
+                        </dt>
+                        <dd className="text-slate-800 dark:text-slate-200 font-medium mt-0.5 tabular-nums">
+                          {featuredLead.attendees} members
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-6 mt-6 border-t border-slate-200/80 dark:border-slate-800">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                      Open Fullscreen
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleLike(featuredLead.id, e)}
+                      aria-label={`Appreciate ${featuredLead.title}`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                        likedIds.has(featuredLead.id)
+                          ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                          : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                      }`}
+                    >
+                      <Heart
+                        className={`w-3.5 h-3.5 ${
+                          likedIds.has(featuredLead.id)
+                            ? "fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400"
+                            : ""
+                        }`}
+                      />
+                      <span className="tabular-nums">
+                        {featuredLead.likes +
+                          (likedIds.has(featuredLead.id) ? 1 : 0)}
+                      </span>
+                    </button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              </article>
+            )}
 
-          {/* Empty State */}
-          {filteredData.length === 0 && (
-            <div className="text-center py-16">
-              <div className="w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Camera className="w-10 h-10 text-gray-400" />
+            {/* Row 1: Two Wide Raipur Highlight Plates */}
+            {secondaryPair.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {secondaryPair.map((item) => {
+                  const isLiked = likedIds.has(item.id);
+                  return (
+                    <article
+                      key={item.id}
+                      data-gallery-item
+                      onClick={() => setSelectedId(item.id)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedId(item.id);
+                        }
+                      }}
+                      className="group cursor-pointer flex flex-col"
+                    >
+                      <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                        <SafeImage
+                          src={item.image}
+                          alt={item.title}
+                          variant="media"
+                          loading="eager"
+                          fallbackGradient="from-slate-800 to-slate-900"
+                          fallbackTitle={item.title}
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                        <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Maximize2 className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+
+                      <div className="pt-3.5 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700 dark:text-emerald-400">
+                            {item.categoryLabel} · {item.date}
+                          </p>
+                          <h3 className="text-lg font-semibold text-slate-900 dark:text-white tracking-tight mt-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+                            <MapPin className="w-3 h-3 shrink-0 text-slate-400" />
+                            <span className="truncate">{item.location}</span>
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => toggleLike(item.id, e)}
+                          aria-label={`Appreciate ${item.title}`}
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs border transition-colors shrink-0 mt-1 ${
+                            isLiked
+                              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                          }`}
+                        >
+                          <Heart
+                            className={`w-3 h-3 ${
+                              isLiked
+                                ? "fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400"
+                                : ""
+                            }`}
+                          />
+                          <span className="tabular-nums">
+                            {item.likes + (isLiked ? 1 : 0)}
+                          </span>
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
-              <h3 className="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                No moments found
-              </h3>
-              <p className="text-gray-500 dark:text-gray-400">
-                Try selecting a different filter category
-              </p>
+            )}
+
+            {/* Rows 2–8: Balanced 3-Column Uniform Exhibition Plates (21 = 7 exact rows) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+              {gridItems.map((item, idx) => {
+                const isLiked = likedIds.has(item.id);
+                return (
+                  <article
+                    key={item.id}
+                    data-gallery-item
+                    onClick={() => setSelectedId(item.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedId(item.id);
+                      }
+                    }}
+                    className="group cursor-pointer flex flex-col"
+                  >
+                    <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+                      <SafeImage
+                        src={item.image}
+                        alt={item.title}
+                        variant="media"
+                        loading={idx < 6 ? "eager" : "lazy"}
+                        fallbackGradient="from-slate-800 to-slate-900"
+                        fallbackTitle={item.title}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                      <span className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-950/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Maximize2 className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+
+                    <div className="pt-3 flex items-start justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-slate-500 dark:text-slate-400">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                            {item.categoryLabel}
+                          </span>
+                          {" · "}
+                          {item.date}
+                        </p>
+                        <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white tracking-tight mt-1 line-clamp-1 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+                          <MapPin className="w-3 h-3 shrink-0 text-slate-400" />
+                          <span className="truncate">{item.location}</span>
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => toggleLike(item.id, e)}
+                        aria-label={`Appreciate ${item.title}`}
+                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs border transition-colors shrink-0 mt-0.5 ${
+                          isLiked
+                            ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                            : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                        }`}
+                      >
+                        <Heart
+                          className={`w-3 h-3 ${
+                            isLiked
+                              ? "fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400"
+                              : ""
+                          }`}
+                        />
+                        <span className="tabular-nums">
+                          {item.likes + (isLiked ? 1 : 0)}
+                        </span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-          )}
+          </div>
+        )}
+      </section>
+
+      {/* Architectural Archive Submission CTA */}
+      <section className="border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+          <div className="rounded-2xl bg-[#0B1412] dark:bg-slate-900 border border-slate-800 px-6 py-10 sm:px-12 sm:py-11">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300 mb-3">
+                  <Camera className="w-3.5 h-3.5" />
+                  Member Contributions
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-[-0.02em]">
+                  Have photographs from a club gathering?
+                </h2>
+                <p className="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                  Help preserve Raipurian Club’s shared history. Share high-resolution moments from regional excursions, reunions, and community drives with our media desk.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/interest"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition-colors"
+                >
+                  Submit Photos
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/events"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white hover:bg-white/10 text-sm font-medium transition-colors"
+                >
+                  Upcoming Events
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Lightbox Modal */}
-      {selectedImage && (
-        <div className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center animate-fade-in">
-          <button
-            onClick={closeLightbox}
-            className="absolute top-4 right-4 z-10 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-all duration-300"
-          >
-            <X className="w-6 h-6 text-white" />
-          </button>
-
-          <button
-            onClick={() => navigateLightbox(-1)}
-            className="absolute left-4 z-10 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-all duration-300"
-          >
-            <ChevronLeft className="w-6 h-6 text-white" />
-          </button>
-
-          <button
-            onClick={() => navigateLightbox(1)}
-            className="absolute right-4 z-10 p-2 bg-white/10 rounded-full hover:bg-white/20 transition-all duration-300"
-          >
-            <ChevronRight className="w-6 h-6 text-white" />
-          </button>
-
-          <div className="max-w-5xl w-full mx-4">
-            <img
-              src={selectedImage.image}
-              alt={selectedImage.title}
-              className="w-full h-auto max-h-[75vh] object-contain rounded-2xl"
-            />
-            
-            <div className="mt-6 bg-black/50 backdrop-blur-md rounded-2xl p-6 text-white">
-              <h3 className="text-2xl font-bold mb-2">{selectedImage.title}</h3>
-              <div className="flex flex-wrap gap-4 text-sm text-white/80 mb-3">
-                <div className="flex items-center gap-1">
-                  <Calendar className="w-4 h-4" />
-                  <span>{selectedImage.date}</span>
-                </div>
-                {selectedImage.location && (
-                  <div className="flex items-center gap-1">
-                    <MapPin className="w-4 h-4" />
-                    <span>{selectedImage.location}</span>
-                  </div>
-                )}
-                {selectedImage.attendees && (
-                  <div className="flex items-center gap-1">
-                    <Users className="w-4 h-4" />
-                    <span>{selectedImage.attendees} attendees</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-1">
-                  <Camera className="w-4 h-4" />
-                  <span>{selectedImage.photographer || "Community Member"}</span>
-                </div>
-              </div>
-              {selectedImage.description && (
-                <p className="text-white/70 text-sm">{selectedImage.description}</p>
-              )}
-              <div className="flex gap-3 mt-4 pt-3 border-t border-white/20">
-                <button className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-lg hover:bg-white/20 transition-all duration-300">
-                  <Heart className="w-4 h-4" />
-                  Like ({selectedImage.likes})
-                </button>
-                <button className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-lg hover:bg-white/20 transition-all duration-300">
-                  <Download className="w-4 h-4" />
-                  Download
-                </button>
-                <button className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-lg hover:bg-white/20 transition-all duration-300">
-                  <Share2 className="w-4 h-4" />
-                  Share
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {selectedId !== null && (
+        <PhotoLightbox
+          items={filteredItems}
+          activeId={selectedId}
+          onSelectId={setSelectedId}
+          onClose={() => setSelectedId(null)}
+          likedIds={likedIds}
+          onToggleLike={toggleLike}
+        />
       )}
-
-      <style jsx>{`
-        @keyframes float-slow {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          50% { transform: translateY(-20px) translateX(10px); }
-        }
-        @keyframes float-reverse {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          50% { transform: translateY(20px) translateX(-10px); }
-        }
-        @keyframes pulse-slow {
-          0%, 100% { opacity: 0.1; transform: scale(1); }
-          50% { opacity: 0.2; transform: scale(1.05); }
-        }
-        @keyframes fadeDown {
-          from { opacity: 0; transform: translateY(-20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(30px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes ping-slow {
-          0%, 100% { transform: scale(1); opacity: 0.6; }
-          50% { transform: scale(1.5); opacity: 0.2; }
-        }
-        @keyframes bounce-slow {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
-        }
-        .animate-float-slow { animation: float-slow 8s ease-in-out infinite; }
-        .animate-float-reverse { animation: float-reverse 10s ease-in-out infinite; }
-        .animate-pulse-slow { animation: pulse-slow 6s ease-in-out infinite; }
-        .animate-fade-down { animation: fadeDown 0.6s ease-out forwards; }
-        .animate-fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards !important; }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-        .animate-ping-slow { animation: ping-slow 3s ease-in-out infinite; }
-        .animate-bounce-slow { animation: bounce-slow 2s ease-in-out infinite; }
-        .line-clamp-1 {
-          display: -webkit-box;
-          -webkit-line-clamp: 1;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        /* Ensure consistent gaps between all images */
-        .gap-5 {
-          gap: 1.25rem;
-        }
-        .space-y-5 > :not([hidden]) ~ :not([hidden]) {
-          margin-top: 1.25rem;
-        }
-        .break-inside-avoid {
-          break-inside: avoid;
-          page-break-inside: avoid;
-        }
-      `}</style>
-    </>
+    </div>
   );
-};
-
-export default GalleryMasonry;
+}
